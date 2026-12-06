@@ -10,6 +10,16 @@ FluentPage {
     title: qsTr("General")
     id: generalPage
 
+    component TelemetrySwitch: Switch {
+        objectName: "telemetrySwitch"
+        checked: Configs.data.telemetry.enabled
+        enabled: !Configs.isKeyLocked("telemetry.enabled")
+        onToggled: {
+            AppCentral.setTelemetryEnabled(checked)
+            checked = Qt.binding(function() { return Configs.data.telemetry.enabled })
+        }
+    }
+
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 4
@@ -207,11 +217,23 @@ FluentPage {
             text: qsTr("Privacy")
         }
 
+        SettingCard {
+            objectName: "telemetryDisabledCard"
+            Layout.fillWidth: true
+            visible: !Configs.data.telemetry.enabled
+            title: qsTr("Telemetry & diagnostics")
+            description: qsTr("Share diagnostic data")
+            icon.name: "ic_fluent_data_usage_20_regular"
+
+            TelemetrySwitch {}
+        }
+
         SettingExpander {
             id: telemetryCard
             objectName: "telemetrySettingsCard"
             readonly property bool diagnosticsEnabled: Configs.data.telemetry.enabled
             Layout.fillWidth: true
+            visible: diagnosticsEnabled
             title: qsTr("Telemetry & diagnostics")
             description: qsTr("Share diagnostic data")
             icon.name: "ic_fluent_data_usage_20_regular"
@@ -220,20 +242,7 @@ FluentPage {
                 if (!diagnosticsEnabled)
                     expanded = false
             }
-            onExpandedChanged: {
-                if (expanded && !diagnosticsEnabled)
-                    expanded = false
-            }
-
-            action: Switch {
-                objectName: "telemetrySwitch"
-                checked: Configs.data.telemetry.enabled
-                enabled: !Configs.isKeyLocked("telemetry.enabled")
-                onToggled: {
-                    AppCentral.setTelemetryEnabled(checked)
-                    checked = Qt.binding(function() { return Configs.data.telemetry.enabled })
-                }
-            }
+            action: TelemetrySwitch {}
 
             SettingItem {
                 id: installationIdItem
