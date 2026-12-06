@@ -113,33 +113,11 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             raise RuntimeError("AppCentral requires a QApplication instance")
         self.app_instance: QApplication = app_instance
         self.app_instance.aboutToQuit.connect(self.cleanup)
-        self.telemetry: TelemetryService = TelemetryService()
-        self._telemetry_choice = False
-        self._telemetry_error = ""
-        self._syncing_telemetry = False
-        self._crash_snapshot: dict[str, Any] = {"safe_mode": self._safe_mode}
-        self._startup_operation: Operation | None = None
-        self._startup_render_operation: Operation | None = None
-        # 崩溃处理必须在其它子系统之前就绪，才能捕获启动期间的异常。
-        self.crash_handler = CrashHandler(self)
-        self.crash_handler.set_context_provider(self._crash_context)
-        self.crash_handler.set_exception_reporter(self._capture_crash)
-        self.crash_handler.crashReported.connect(self._on_crash_reported)
-        self.crash_handler.install()
+        self._initialize_diagnostics()
         self.path_manager: PathManager = PathManager()
         self.configs: ConfigManager = ConfigManager(path=CONFIGS_PATH, filename="configs.json")
         self._load_config()
-        self._telemetry_choice = self.configs.telemetry.enabled
-        self.telemetry.set_context(
-            safe_mode=self._safe_mode,
-            phase="startup" if self.configs.app.tutorial_completed else "oobe",
-        )
-        self.telemetry.configure(
-            self._telemetry_choice, installation_id=self.configs.telemetry.installation_id,
-        )
-        if self.configs.app.tutorial_completed:
-            self._startup_operation = self.telemetry.start_operation("app.startup")
-        self.configs.configChanged.connect(self._sync_telemetry_config)
+        self._initialize_telemetry()
         self._initialize_cores()
         self.platform = PlatformIntegration(self.app_instance)
         self.instance_guard = self.platform.instance_guard
@@ -157,6 +135,36 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         if cls._instance is None:
             raise RuntimeError("AppCentral instance not created. Create an instance first.")
         return cls._instance
+
+    def _initialize_diagnostics(self) -> None:
+        """先准备本地崩溃处理和未启用的遥测服务，再加载其他子系统。"""
+        self.telemetry: TelemetryService = TelemetryService()
+        self._telemetry_choice = False
+        self._telemetry_error = ""
+        self._syncing_telemetry = False
+        self._crash_snapshot: dict[str, Any] = {"safe_mode": self._safe_mode}
+        self._startup_operation: Operation | None = None
+        self._startup_render_operation: Operation | None = None
+        # 崩溃处理必须在其它子系统之前就绪，才能捕获启动期间的异常。
+        self.crash_handler = CrashHandler(self)
+        self.crash_handler.set_context_provider(self._crash_context)
+        self.crash_handler.set_exception_reporter(self._capture_crash)
+        self.crash_handler.crashReported.connect(self._on_crash_reported)
+        self.crash_handler.install()
+
+    def _initialize_telemetry(self) -> None:
+        """读取已加载的诊断偏好，并按授权状态配置遥测。"""
+        self._telemetry_choice = self.configs.telemetry.enabled
+        self.telemetry.set_context(
+            safe_mode=self._safe_mode,
+            phase="startup" if self.configs.app.tutorial_completed else "oobe",
+        )
+        self.telemetry.configure(
+            self._telemetry_choice, installation_id=self.configs.telemetry.installation_id,
+        )
+        if self.configs.app.tutorial_completed:
+            self._startup_operation = self.telemetry.start_operation("app.startup")
+        self.configs.configChanged.connect(self._sync_telemetry_config)
 
     def _initialize_cores(self) -> None:
         """初始化核心"""
