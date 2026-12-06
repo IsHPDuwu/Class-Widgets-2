@@ -6,7 +6,7 @@ CheckBox {
     objectName: "diagnosticConsentCheckBox"
     checked: Configs.data.telemetry.enabled
     enabled: !Configs.isKeyLocked("telemetry.enabled")
-    text: qsTr("Enable anonymous diagnostics")
+    text: qsTr("Share diagnostic data")
     onToggled: {
         AppCentral.setTelemetryEnabled(checked)
         checked = Qt.binding(function() { return Configs.data.telemetry.enabled })

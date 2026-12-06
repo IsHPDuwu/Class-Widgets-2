@@ -211,7 +211,7 @@ FluentPage {
             objectName: "telemetrySettingsCard"
             Layout.fillWidth: true
             title: qsTr("Telemetry & diagnostics")
-            description: qsTr("Enable anonymous diagnostics")
+            description: qsTr("Share diagnostic data")
             icon.name: "ic_fluent_data_usage_20_regular"
 
             action: Switch {
