@@ -208,11 +208,22 @@ FluentPage {
         }
 
         SettingExpander {
+            id: telemetryCard
             objectName: "telemetrySettingsCard"
+            readonly property bool diagnosticsEnabled: Configs.data.telemetry.enabled
             Layout.fillWidth: true
             title: qsTr("Telemetry & diagnostics")
             description: qsTr("Share diagnostic data")
             icon.name: "ic_fluent_data_usage_20_regular"
+
+            onDiagnosticsEnabledChanged: {
+                if (!diagnosticsEnabled)
+                    expanded = false
+            }
+            onExpandedChanged: {
+                if (expanded && !diagnosticsEnabled)
+                    expanded = false
+            }
 
             action: Switch {
                 objectName: "telemetrySwitch"
@@ -227,7 +238,7 @@ FluentPage {
             SettingItem {
                 id: installationIdItem
                 objectName: "telemetryInstallationIdItem"
-                visible: Configs.data.telemetry.enabled
+                visible: telemetryCard.diagnosticsEnabled
                 actionIcon.name: "ic_fluent_copy_20_regular"
                 clickable: true
                 onClicked: UtilsBackend.copyToClipboard(Configs.data.telemetry.installation_id)
