@@ -18,7 +18,6 @@ TutorialComponents.TutorialPage {
 
     rightContent: TutorialComponents.TutorialVisual {
         icon.source: PathManager.images("tutorial/cw2_privacy.png")
-        icon.size: 176
     }
 
     ColumnLayout {
