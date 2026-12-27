@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import importlib
 import importlib.util
 import json
@@ -6,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Optional, TYPE_CHECKING
 
-from PySide6.QtCore import QCoreApplication
+from PySide2.QtCore import QCoreApplication
 from loguru import logger
 from packaging.specifiers import SpecifierSet
 from packaging.version import Version

@@ -1,8 +1,8 @@
 pragma Singleton
-import QtQuick
+import QtQuick 2.15
 import "../../../js/Md3Theme.js" as Md3
-import RinUI
-import ClassWidgets.Theme
+import RinUI 1.0
+import ClassWidgets.Theme 1.0
 
 QtObject { // 直接使用 QtObject，不要用 Item
     id: root

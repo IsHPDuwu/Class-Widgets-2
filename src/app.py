@@ -21,7 +21,18 @@ if __name__ == "__main__":
     handle_version_request(launch_options)
     apply_dev_launch_options(launch_options)
 
-    from PySide6.QtWidgets import QApplication
+    from PySide2.QtCore import QCoreApplication, Qt
+    from PySide2.QtGui import QGuiApplication
+    from PySide2.QtWidgets import QApplication
+
+    if hasattr(Qt, "AA_EnableHighDpiScaling"):
+        QCoreApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
+    if hasattr(Qt, "AA_UseHighDpiPixmaps"):
+        QCoreApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+    if hasattr(Qt, "HighDpiScaleFactorRoundingPolicy"):
+        QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
+            Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+        )
 
     from src.core import AppCentral
 
@@ -36,4 +47,4 @@ if __name__ == "__main__":
         instance.crash_handler.report_exception(
             type(error), error, error.__traceback__, source="startup"
         )
-    app.exec()
+    app.exec_()

@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 from datetime import datetime, timedelta
 from typing import Optional, TYPE_CHECKING
 
-from PySide6.QtCore import QObject, Property, Signal, Slot, QCoreApplication, QTimer
+from PySide2.QtCore import QObject, Property, Signal, Slot, QCoreApplication, QTimer
 from loguru import logger
 
 from src.core.notification import NotificationProvider, NotificationData, NotificationLevel
@@ -146,7 +148,7 @@ class ScheduleRuntime(QObject):
     def currentDayOfWeek(self) -> int:
         return self.current_day_of_week
 
-    @Property(dict, notify=updated)
+    @Property("QVariantMap", notify=updated)
     def currentDate(self) -> dict:
         return { "year": self.current_time.year, "month": self.current_time.month, "day": self.current_time.day }
 
@@ -159,29 +161,29 @@ class ScheduleRuntime(QObject):
         return self.current_week_of_cycle
 
     # SCHEDULE
-    @Property(list, notify=updated)
+    @Property("QVariantList", notify=updated)
     def subjects(self) -> list:
         if not self.schedule:
             return []
         return [s.model_dump() for s in self.schedule.subjects]
 
-    @Property(dict, notify=updated)
+    @Property("QVariantMap", notify=updated)
     def scheduleMeta(self) -> dict:
         if self.schedule_meta is None:
             return {}
         return self.schedule_meta.model_dump()
 
-    @Property(list, notify=updated)
+    @Property("QVariantList", notify=updated)
     def currentDayEntries(self) -> list:  # 当前的日程
         if not self.current_day:
             return []
         return [entry.model_dump() for entry in self.current_day.entries]
 
-    @Property(dict, notify=updated)
+    @Property("QVariantMap", notify=updated)
     def currentEntry(self) -> dict:
         return self.current_entry.model_dump() if self.current_entry else {}
 
-    @Property(list, notify=updated)
+    @Property("QVariantList", notify=updated)
     def nextEntries(self) -> list:  # 接下来的日程
         if not self.next_entries:
             return []
@@ -191,7 +193,7 @@ class ScheduleRuntime(QObject):
     def timeOffset(self) -> int:
         return self.time_offset
 
-    @Property(dict, notify=updated)
+    @Property("QVariantMap", notify=updated)
     def remainingTime(self) -> dict:
         if not self.remaining_time:
             return {
@@ -217,7 +219,7 @@ class ScheduleRuntime(QObject):
         return self.current_status.value
 
     # SUBJECT
-    @Property(dict, notify=updated)
+    @Property("QVariantMap", notify=updated)
     def currentSubject(self) -> dict:
         return self.current_subject.model_dump() if self.current_subject else {}
 

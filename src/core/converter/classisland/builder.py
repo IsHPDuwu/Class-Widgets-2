@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
-from math import lcm
+from math import gcd
+
+
+def _lcm(a: int, b: int) -> int:
+    return abs(a * b) // gcd(a, b) if a and b else 0
 from pathlib import Path
 from typing import Optional
 
@@ -231,7 +235,7 @@ def read(
     for candidate in candidates:
         period = _base_period(candidate.rule)
         if candidate.base_pattern is not None and period is not None:
-            max_week_cycle = lcm(max_week_cycle, period)
+            max_week_cycle = _lcm(max_week_cycle, period)
 
     subjects = _build_subjects(profile, candidates)
     days, overrides = _build_base_content(candidates, max_week_cycle)

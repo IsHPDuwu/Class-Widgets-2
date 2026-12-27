@@ -1,4 +1,4 @@
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide2.QtCore import QObject, QTimer, Signal
 from datetime import datetime
 
 class UnionUpdateTimer(QObject):

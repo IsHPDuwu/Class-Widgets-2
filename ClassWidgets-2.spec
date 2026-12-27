@@ -84,16 +84,12 @@ datas = [
 ]
 if sys.platform.startswith('linux'):
     layer_shell_library = Path('src/core/windows/native/libcw2layershell.so')
-    if not layer_shell_library.is_file():
-        raise SystemExit(
-            'Missing src/core/windows/native/libcw2layershell.so; '
-            'run scripts/build_wayland_layer_shell.sh before packaging on Linux'
-        )
-    binaries.append((str(layer_shell_library), 'src/core/windows/native'))
-    datas.extend([
-        ('native/wayland-layer-shell/README.md', 'native/wayland-layer-shell'),
-        ('native/wayland-layer-shell/LICENSES', 'native/wayland-layer-shell/LICENSES'),
-    ])
+    if layer_shell_library.is_file():
+        binaries.append((str(layer_shell_library), 'src/core/windows/native'))
+        datas.extend([
+            ('native/wayland-layer-shell/README.md', 'native/wayland-layer-shell'),
+            ('native/wayland-layer-shell/LICENSES', 'native/wayland-layer-shell/LICENSES'),
+        ])
 
 a = Analysis(
     ['src/app.py'],

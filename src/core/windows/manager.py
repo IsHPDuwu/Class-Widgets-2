@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Callable
 
-from PySide6.QtCore import QObject, QTimer, Slot
+from PySide2.QtCore import QObject, QTimer, Slot
 from loguru import logger
 
 if TYPE_CHECKING:

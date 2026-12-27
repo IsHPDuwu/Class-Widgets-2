@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 from pathlib import Path
 
 from loguru import logger
-from PySide6.QtCore import QObject, Slot
-from PySide6.QtWidgets import QApplication, QFileDialog
+from PySide2.QtCore import QObject, Slot
+from PySide2.QtWidgets import QApplication, QFileDialog
 
 from .converter import FORMATS, convert, read, write
 

@@ -1,6 +1,6 @@
 # 实际逻辑拆到 bootstrap 里了，为了防止 central 循环引用。
 
-from PySide6.QtCore import QObject, Slot
+from PySide2.QtCore import QObject, Slot
 
 from src.bootstrap.path import (
     ASSETS_PATH,

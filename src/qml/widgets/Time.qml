@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import ClassWidgets.Theme
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import ClassWidgets.Theme 1.0
 
 Widget {
     id: root
@@ -23,7 +23,7 @@ Widget {
         let jsDate = new Date(dateTime.year, dateTime.month - 1, dateTime.day)
 
         if (titleMode === 0) {
-            let localDate = Qt.locale().toString(jsDate, "MMMM d")
+            let localDate = jsDate.toLocaleDateString(Qt.locale(), "MMMM d")
             return enabled ? localDate : dateTime.month + "/" + dateTime.day
         } else {
             let localDay = Qt.locale().dayName(dateTime.weekday, Locale.LongFormat)

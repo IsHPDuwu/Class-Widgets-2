@@ -1,10 +1,10 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import QtQuick.Window
-import Qt5Compat.GraphicalEffects
-import RinUI
-import ClassWidgets.Easing
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import QtQuick.Window 2.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
+import ClassWidgets.Easing 1.0
 
 
 Item {
@@ -84,8 +84,8 @@ Item {
                 height: widgetsContainer.height
                 gradient: Gradient {
                     orientation: Gradient.Vertical
-                    GradientStop { position: 0; color: Qt.alpha("white", 1.0 - hideFade) }
-                    GradientStop { position: 0.75; color: Qt.alpha("white", 1.0 - hideFade * 0.95) }
+                    GradientStop { position: 0; color: Utils.alpha("white", 1.0 - hideFade) }
+                    GradientStop { position: 0.75; color: Utils.alpha("white", 1.0 - hideFade * 0.95) }
                     GradientStop { position: 0.95; color: "white" }
                 }
             }

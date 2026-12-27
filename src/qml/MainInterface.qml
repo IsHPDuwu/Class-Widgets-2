@@ -1,12 +1,12 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick as QQ
-import QtQuick.Controls as QQC
-import QtQuick.Layouts
-import QtQuick.Window as QQW
-import RinUI
-import ClassWidgets.Components
-import ClassWidgets.Windows
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick 2.15 as QQ
+import QtQuick.Controls 2.15 as QQC
+import QtQuick.Layouts 1.15
+import QtQuick.Window 2.15 as QQW
+import RinUI 1.0
+import ClassWidgets.Components 1.0
+import ClassWidgets.Windows 1.0
 
 QQW.Window {
     id: root
@@ -26,20 +26,22 @@ QQW.Window {
     }
     color: "transparent"
 
-    property string screenName: Configs.data.preferences.display || Qt.application.screens[0].name
-    property var screen: {
-        for (let s of Qt.application.screens) {
-            if (s.name === screenName)
-                return s
+    property string screenName: Configs.data.preferences.display
+        || (Qt.application.screens.length > 0 ? Qt.application.screens[0].name : "")
+    property var targetScreen: {
+        var screens = Qt.application.screens
+        for (var i = 0; i < screens.length; i++) {
+            if (screens[i].name === screenName)
+                return screens[i]
         }
-        return Qt.application.screens[0]
+        return screens.length > 0 ? screens[0] : null
     }
 
-    x: screen.virtualX + ((screen.width - width) / 2)  || 0
-    y: screen.virtualY + ((screen.height - height) / 2) || 0
-    width: screen.width
+    x: targetScreen ? (targetScreen.virtualX + ((targetScreen.width - width) / 2)) : 0
+    y: targetScreen ? (targetScreen.virtualY + ((targetScreen.height - height) / 2)) : 0
+    width: targetScreen ? targetScreen.width : 0
     // 少 1px，避免被 Windows 判定为全屏窗口而遮挡任务栏
-    height: Math.max(0, screen.height - 1)
+    height: targetScreen ? Math.max(0, targetScreen.height - 1) : 0
 
     property bool initialized: false
     property bool layerShellActive: false
@@ -150,18 +152,19 @@ QQW.Window {
 
         TapHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchScreen | PointerDevice.TouchPad
-            enabled: root.menuVisible
+            enabled: Boolean(widgetsLoader.menuVisible)
             onTapped: widgetsLoader.menuVisible = false
         }
 
         signal geometryChanged()
-        onXChanged: geometryChanged()
-        onYChanged: geometryChanged()
-        onWidthChanged: geometryChanged()
-        onHeightChanged: geometryChanged()
-        onEditModeChanged: geometryChanged()
-        onMenuVisibleChanged: geometryChanged()
-        onContentGeometryChanged: geometryChanged()
+        signal maskGeometryChanged()
+        onXChanged: { geometryChanged(); maskGeometryChanged() }
+        onYChanged: { geometryChanged(); maskGeometryChanged() }
+        onWidthChanged: { geometryChanged(); maskGeometryChanged() }
+        onHeightChanged: { geometryChanged(); maskGeometryChanged() }
+        onEditModeChanged: { geometryChanged(); maskGeometryChanged() }
+        onMenuVisibleChanged: { geometryChanged(); maskGeometryChanged() }
+        onContentGeometryChanged: { geometryChanged(); maskGeometryChanged() }
     }
 
     FloatingWidgetContainer {

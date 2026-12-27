@@ -7,7 +7,7 @@ import shutil
 from contextlib import suppress
 from pathlib import Path
 
-from PySide6.QtCore import QLockFile
+from PySide2.QtCore import QLockFile
 
 from .directories import (
     INSTALL_PATH,
@@ -24,8 +24,21 @@ class DataMigrationError(RuntimeError):
     """Migration needs attention; do not start with incomplete data."""
 
 
+def _is_relative_to(path: Path, other: Path) -> bool:
+    try:
+        path.relative_to(other)
+        return True
+    except ValueError:
+        return False
+
+
 def _is_link(path: Path) -> bool:
-    return path.is_symlink() or path.is_junction()
+    if path.is_symlink():
+        return True
+    is_junction = getattr(path, "is_junction", None)
+    if callable(is_junction):
+        return bool(is_junction())
+    return False
 
 
 def _legacy_source(installation_path: Path, resource_path: Path) -> Path | None:
@@ -63,7 +76,7 @@ def _update_references(source: Path, resource_path: Path, work_path: Path) -> No
         if not isinstance(operation, dict) or not isinstance(operation.get("archive_path"), str):
             continue
         archive = Path(operation["archive_path"])
-        if archive.is_absolute() and archive.is_relative_to(old_cache):
+        if archive.is_absolute() and _is_relative_to(archive, old_cache):
             relative = archive.relative_to(old_cache)
             if ".." in relative.parts:
                 raise DataMigrationError(f"Unsafe legacy archive reference: {archive}")
@@ -79,7 +92,7 @@ def _update_references(source: Path, resource_path: Path, work_path: Path) -> No
         roots = audio_roots
         relative = candidate
         if candidate.is_absolute():
-            roots = [root for root in audio_roots if candidate.is_relative_to(root / "assets/audio")]
+            roots = [root for root in audio_roots if _is_relative_to(candidate, root / "assets/audio")]
             if not roots:
                 continue  # Leave external user-selected files alone.
             relative = candidate.relative_to(roots[0] / "assets/audio")

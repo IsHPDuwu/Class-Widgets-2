@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from PySide6.QtCore import QObject, Signal
+from PySide2.QtCore import QObject, Signal
 from loguru import logger
 
 from .base import AutomationTask

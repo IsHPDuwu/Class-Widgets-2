@@ -1,10 +1,10 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
 import ClassWidgets.Theme 1.0
-import ClassWidgets.Easing
+import ClassWidgets.Easing 1.0
 
 
 Item {
@@ -22,11 +22,11 @@ Item {
 
     // colors
     property color backgroundColor: Theme.isDark()
-        ? Qt.alpha("#FF0000", 0.8)
-        : Qt.alpha("#FF0000", 0.8)
+        ? Utils.alpha("#FF0000", 0.8)
+        : Utils.alpha("#FF0000", 0.8)
     property color borderColor: Theme.isDark()
-        ? Qt.alpha("#000000", 0.36)
-        : Qt.alpha("#000000", 0.14)
+        ? Utils.alpha("#000000", 0.36)
+        : Utils.alpha("#000000", 0.14)
 
     // backend
     property var backend: null

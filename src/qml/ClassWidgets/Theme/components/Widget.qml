@@ -1,7 +1,7 @@
-import QtQuick
-import Qt5Compat.GraphicalEffects
-import RinUI
-import ClassWidgets.Easing
+import QtQuick 2.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
+import ClassWidgets.Easing 1.0
 
 
 BaseWidget {
@@ -9,11 +9,11 @@ BaseWidget {
 
     cornerRadius: Configs.data.preferences.widget_corner_radius
     backgroundColor: Theme.isDark()
-        ? Qt.alpha("#1E1D22", 0.65)
-        : Qt.alpha("#FBFAFF", 0.7)
+        ? Utils.alpha("#1E1D22", 0.65)
+        : Utils.alpha("#FBFAFF", 0.7)
     borderColor: Theme.isDark()
-        ? Qt.alpha("#fff", 0.4)
-        : Qt.alpha("#fff", 1)
+        ? Utils.alpha("#fff", 0.4)
+        : Utils.alpha("#fff", 1)
     opacity: hovered ? 0.8 : 1
 
     backgroundArea: Item {
@@ -39,8 +39,8 @@ BaseWidget {
                     start: Qt.point(0, 0)
                     end: Qt.point(0, height)
                     gradient: Gradient {
-                        GradientStop { position: 0.00; color: Qt.alpha("#8d8d8d", 0.75) }
-                        GradientStop { position: 1.00; color: Qt.alpha("#272727", 0.40) }
+                        GradientStop { position: 0.00; color: Utils.alpha("#8d8d8d", 0.75) }
+                        GradientStop { position: 1.00; color: Utils.alpha("#272727", 0.40) }
                     }
                 }
             }
@@ -72,8 +72,8 @@ BaseWidget {
                     end: Qt.point(width, height)
                     gradient: Gradient {
                         GradientStop { position: 0; color: root.borderColor }
-                        GradientStop { position: 0.5; color: Qt.alpha("#fff", 0) }
-                        GradientStop { position: 0.6; color: Qt.alpha("#fff", 0) }
+                        GradientStop { position: 0.5; color: Utils.alpha("#fff", 0) }
+                        GradientStop { position: 0.6; color: Utils.alpha("#fff", 0) }
                         GradientStop { position: 1; color: root.borderColor }
                     }
                 }

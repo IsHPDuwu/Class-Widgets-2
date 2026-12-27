@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import RinUI
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 import "../WeekRule.js" as WeekRule
 
 Item {

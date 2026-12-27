@@ -1,9 +1,9 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import Qt5Compat.GraphicalEffects
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import QtGraphicalEffects 1.15
+import ClassWidgets.Components 1.0
 
 
 FluentPage {
@@ -131,12 +131,17 @@ FluentPage {
             description: qsTr("Change the opacity of the background of widgets")
 
             Slider {
+                id: opacitySlider
                 from: 0
                 to: 1
                 stepSize: 0.05
                 tickmarks: true
                 tickFrequency: 0.2
-                toolTip.text: Math.round((value * 100)) + "%"
+                Binding {
+                    target: opacitySlider.toolTip
+                    property: "text"
+                    value: Math.round(opacitySlider.value * 100) + "%"
+                }
                 enabled: !Configs.isKeyLocked("preferences.opacity")
                 onValueChanged: if (pressed) Configs.set("preferences.opacity", value)
                 Component.onCompleted: value = Configs.data.preferences.opacity
@@ -150,12 +155,17 @@ FluentPage {
             description: qsTr("Set how rounded widget corners appear")
 
             Slider {
+                id: cornerRadiusSlider
                 from: 0
                 to: 50
                 stepSize: 1
                 tickmarks: true
                 tickFrequency: 10
-                toolTip.text: Math.round(value) + " px"
+                Binding {
+                    target: cornerRadiusSlider.toolTip
+                    property: "text"
+                    value: Math.round(cornerRadiusSlider.value) + " px"
+                }
                 enabled: !Configs.isKeyLocked("preferences.widget_corner_radius")
                 onValueChanged: if (pressed)
                                     Configs.set("preferences.widget_corner_radius", value)
@@ -224,8 +234,16 @@ FluentPage {
                     tickmarks: true
                     tickFrequency: 100
                     Layout.fillWidth: true
-                    toolTip.text: weightLabel.text
-                    toolTip.visible: true
+                    Binding {
+                        target: weightSlider.toolTip
+                        property: "text"
+                        value: weightLabel.text
+                    }
+                    Binding {
+                        target: weightSlider.toolTip
+                        property: "visible"
+                        value: true
+                    }
                     enabled: !Configs.isKeyLocked("preferences.font_weight")
 
                     // 初始化
@@ -252,7 +270,7 @@ FluentPage {
                     )
                     font: {
                         var f = AppCentral.getQFont(Configs.data.preferences.font, Utils.fontFamily)
-                        f.weight = Configs.data.preferences.font_weight || 400
+                        f.weight = AppCentral.cssFontWeightToQt(Configs.data.preferences.font_weight || 400)
                         return f
                     }
                 }
@@ -284,8 +302,14 @@ FluentPage {
                 Component.onCompleted: {
                     const saved = Configs.data.preferences.display
                     const screens = Qt.application.screens
-                    const i = screens.findIndex(s => s.name === saved)
-                    currentIndex = i >= 0 ? i : 0
+                    let found = -1
+                    for (let idx = 0; idx < screens.length; idx++) {
+                        if (screens[idx].name === saved) {
+                            found = idx
+                            break
+                        }
+                    }
+                    currentIndex = found >= 0 ? found : 0
                 }
             }
 

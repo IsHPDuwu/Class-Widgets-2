@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import Qt5Compat.GraphicalEffects
-import RinUI
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 import "../ZoomMath.js" as ZoomMath
 
 Item {
@@ -414,7 +414,7 @@ Item {
             height: Math.max(2,
                 horizontalFlick.height - 28 * root.visualProgress)
             radius: 4
-            color: Qt.alpha(Colors.proxy.textSecondaryColor, 0.14)
+            color: Utils.alpha(Colors.proxy.textSecondaryColor, 0.14)
         }
 
         Repeater {

@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import QtQuick.Window as QQW
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import QtQuick.Window 2.15 as QQW
 
 QQW.Window {
     id: classSwapRestoreDialogWindow
@@ -19,7 +19,7 @@ QQW.Window {
 
     Dialog {
         id: classSwapRestoreDialog
-        width: Screen.width * 0.25
+        width: QQW.Screen.width * 0.25
         title: qsTr("Temporary schedule detected")
         modal: true
         closePolicy: Popup.NoAutoClose

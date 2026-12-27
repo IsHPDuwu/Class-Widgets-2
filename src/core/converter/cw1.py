@@ -1,4 +1,6 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import Any, Dict, List
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -17,12 +19,12 @@ from .common import build_meta, fill_short_breaks, minutes_to_hhmm
 
 
 class CW1Document(BaseModel):
-    part: dict[str, Any]
-    part_name: dict[str, Any]
-    timeline: dict[str, Any]
-    schedule: dict[str, list[str]]
-    timeline_even: dict[str, Any] = Field(default_factory=dict)
-    schedule_even: dict[str, list[str]] = Field(default_factory=dict)
+    part: Dict[str, Any]
+    part_name: Dict[str, Any]
+    timeline: Dict[str, Any]
+    schedule: Dict[str, List[str]]
+    timeline_even: Dict[str, Any] = Field(default_factory=dict)
+    schedule_even: Dict[str, List[str]] = Field(default_factory=dict)
 
     model_config = ConfigDict(extra="allow")
 

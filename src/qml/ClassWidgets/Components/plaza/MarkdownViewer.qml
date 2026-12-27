@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Layouts
-import RinUI
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 
 Item {
     id: root
@@ -35,13 +35,14 @@ Item {
             Layout.fillWidth: true
             visible: !root.loading
             text: root.html
+                ? ("<style>a { color: " + Colors.proxy.primaryColor + "; }</style>" + root.html)
+                : ""
             textFormat: TextEdit.RichText
             wrapMode: TextEdit.Wrap
             readOnly: true
             selectByMouse: true
             cursorVisible: false
             height: contentHeight
-            palette.link: Colors.proxy.primaryColor
             color: Colors.proxy.textColor
             selectionColor: Colors.proxy.primaryColor
             onLinkActivated: function(link) {

@@ -1,5 +1,5 @@
 # Built-in themes definition
-from PySide6.QtCore import QCoreApplication
+from PySide2.QtCore import QCoreApplication
 
 from src.core import ASSETS_PATH, QML_PATH, SRC_PATH
 

@@ -1,10 +1,10 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import ClassWidgets.Theme
-import Qt5Compat.GraphicalEffects
-import ClassWidgets.Easing
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import ClassWidgets.Theme 1.0
+import QtGraphicalEffects 1.15
+import ClassWidgets.Easing 1.0
 
 Widget {
     id: root
@@ -251,7 +251,7 @@ Widget {
             }
             Rectangle {
                 Layout.preferredWidth: 2
-                color: Qt.alpha("#FFF", 0.35)
+                color: Utils.alpha("#FFF", 0.35)
                 Layout.fillHeight: true
                 visible: messageLabel.text ? !!titleLabel.text : false
             }
@@ -293,8 +293,8 @@ Widget {
     }
 
     backgroundColor: Theme.isDark()
-        ? Qt.alpha(currentColor(), 0.65)
-        : Qt.alpha(currentColor(), 0.7)
+        ? Utils.alpha(currentColor(), 0.65)
+        : Utils.alpha(currentColor(), 0.7)
 
     Behavior on notificationColor { ColorAnimation { duration: 200; easing.type: Easing.InOutQuad } }
 }

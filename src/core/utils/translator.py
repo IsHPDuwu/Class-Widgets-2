@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import QObject, Property, Signal, Slot, QTranslator, QLocale
+from PySide2.QtWidgets import QApplication
+from PySide2.QtCore import QObject, Property, Signal, Slot, QTranslator, QLocale
 from loguru import logger
 from RinUI import RinUITranslator
 

@@ -1,10 +1,10 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import Qt5Compat.GraphicalEffects
-import ClassWidgets.Components
-import QtQuick.Window as QQW
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import QtGraphicalEffects 1.15
+import ClassWidgets.Components 1.0
+import QtQuick.Window 2.15 as QQW
 
 // 问题报告 / Problem Report
 QQW.Window {
@@ -30,7 +30,7 @@ QQW.Window {
 
     // 面板四周留出的投影空间 / room for the drop shadow
     readonly property int shadowMargin: 32
-    readonly property int dialogWidth: Math.min(700, Math.max(320, Screen.width - 96))
+    readonly property int dialogWidth: Math.min(700, Math.max(320, QQW.Screen.width - 96))
     readonly property int dialogRadius: Theme.currentTheme.appearance.windowRadius
     // 详细信息默认折叠 / Technical details start collapsed
     property bool detailsExpanded: false
@@ -50,14 +50,14 @@ QQW.Window {
     property real centerY: 0
 
     function centerOnScreen() {
-        problemReportWindow.x = Math.round((Screen.width - problemReportWindow.width) / 2) + Screen.virtualX
-        problemReportWindow.centerY = Screen.virtualY + Screen.height / 2
+        problemReportWindow.x = Math.round((QQW.Screen.width - problemReportWindow.width) / 2) + QQW.Screen.virtualX
+        problemReportWindow.centerY = QQW.Screen.virtualY + QQW.Screen.height / 2
         problemReportWindow.y = Math.round(problemReportWindow.centerY - problemReportWindow.height / 2)
     }
 
     onHeightChanged: {
         if (problemReportWindow.centerY === 0)
-            problemReportWindow.centerY = Screen.virtualY + Screen.height / 2
+            problemReportWindow.centerY = QQW.Screen.virtualY + QQW.Screen.height / 2
         problemReportWindow.y = Math.round(problemReportWindow.centerY - problemReportWindow.height / 2)
     }
 
@@ -172,7 +172,7 @@ QQW.Window {
             radius: problemReportWindow.dialogRadius
             color: Theme.currentTheme.colors.backgroundColor
             border.width: 1
-            border.color: Qt.alpha("#757575", 0.4)
+            border.color: Utils.alpha("#757575", 0.4)
         }
 
         ColumnLayout {
@@ -181,10 +181,11 @@ QQW.Window {
             spacing: 0
 
             // ── 标题栏 / Title bar ────────────────────────────────────────
-            Rectangle {
+            RoundedRectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32
                 color: Theme.currentTheme.colors.cardTertiaryColor
+                radius: 0
                 topLeftRadius: problemReportWindow.dialogRadius
                 topRightRadius: problemReportWindow.dialogRadius
 

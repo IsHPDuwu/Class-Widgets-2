@@ -1,9 +1,11 @@
-import json
-from collections.abc import Callable
+from __future__ import annotations
 
-from PySide6.QtCore import QObject, Signal, Slot, Property
-from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
-from PySide6.QtCore import QUrl, QUrlQuery
+import json
+from typing import Callable
+
+from PySide2.QtCore import QObject, Signal, Slot, Property
+from PySide2.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
+from PySide2.QtCore import QUrl, QUrlQuery
 from loguru import logger
 
 DEFAULT_PLAZA_URL = "https://plaza.cw.rinlit.cn"
@@ -64,11 +66,11 @@ class PlazaBridge(QObject):
     def baseUrl(self):
         return self._base_url
 
-    @Property(list, notify=bannersChanged)
+    @Property("QVariantList", notify=bannersChanged)
     def banners(self):
         return self._banners
 
-    @Property(list, notify=pluginsChanged)
+    @Property("QVariantList", notify=pluginsChanged)
     def plugins(self):
         return self._plugins
 

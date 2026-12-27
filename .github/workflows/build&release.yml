@@ -159,26 +159,20 @@ jobs:
           uv sync
           uv pip install pyinstaller
 
-      - name: 🔧 Build Wayland layer-shell helper (Linux)
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          scripts/build_wayland_layer_shell.sh
-
       - name: 🔨 Build ClassWidgets-2
         shell: bash
         run: |
           uv run pyinstaller ClassWidgets-2.spec
 
-      - name: 🧹 Remove unnecessary PySide6 files (Only Windows)
+      - name: 🧹 Remove unnecessary PySide2 files (Only Windows)
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          TARGET="dist/Class Widgets 2/PySide6"
+          TARGET="dist/Class Widgets 2/PySide2"
           JSON_FILE="$GITHUB_WORKSPACE/scripts/qt_files_clean-Windows.json"
           
           if [ -d "$TARGET" ]; then
-            echo "Contents of PySide6 directory (first 20 items):"
+            echo "Contents of PySide2 directory (first 20 items):"
             ls -la "$TARGET" | head -20
             echo ""
             
@@ -204,7 +198,7 @@ jobs:
               echo "JSON file not found at $JSON_FILE, skipping cleanup"
             fi
           else
-            echo "PySide6 directory not found at $TARGET, skipping cleanup"
+            echo "PySide2 directory not found at $TARGET, skipping cleanup"
           fi
 
       - name: 📦 Zip build (Windows)

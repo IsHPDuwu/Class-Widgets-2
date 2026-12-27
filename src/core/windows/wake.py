@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import platform
-from collections.abc import Callable
+from typing import Callable
 from typing import TYPE_CHECKING
 
 from loguru import logger
-from PySide6.QtCore import Property, QObject, QPoint, QTimer, QUrl, Signal, Slot
-from PySide6.QtGui import QDesktopServices
+from PySide2.QtCore import Property, QObject, QPoint, QTimer, QUrl, Signal, Slot
+from PySide2.QtGui import QDesktopServices
 
 from src.core.config.model import WakeTrigger
 from src.core.utils.hotkey import GlobalHotkeyManager, format_hotkey
@@ -60,10 +60,13 @@ class WakeController(QObject):
         """全局热键注册失败的错误码（空串表示正常或未启用）。"""
         return self._hotkey_error
 
-    @Property(bool, constant=True)
-    def needsPermissionShortcut(self) -> bool:
+    def _get_needs_permission_shortcut(self) -> bool:
         """当前平台是否适合提供系统辅助功能/快捷键授权跳转。"""
         return platform.system() == "Darwin"
+
+    needsPermissionShortcut = Property(
+        bool, fget=_get_needs_permission_shortcut, constant=True
+    )
 
     def _on_hotkey_status_changed(self, code: str) -> None:
         if code and code != self._hotkey_error:

@@ -1,9 +1,9 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import QtQuick.Effects
-import RinUI
-import ClassWidgets.Easing
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
+import ClassWidgets.Easing 1.0
 
 
 Dialog {
@@ -154,11 +154,12 @@ Dialog {
 
                 // 外层容器应用阴影，避免与 Widget 内部的 layer 嵌套冲突
                 layer.enabled: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowColor: Qt.alpha("black", 0.2)
-                    shadowBlur: 1
-                    shadowVerticalOffset: 4
+                layer.effect: DropShadow {
+                    color: Utils.alpha("black", 0.2)
+                    radius: 16
+                    samples: 33
+                    verticalOffset: 4
+                    transparentBorder: true
                 }
 
                 Loader {

@@ -6,12 +6,14 @@ Class Swap Manager - 换课管理器
 - 持久化换课记录到 configs.json
 - 跨天时自动清理临时课表
 """
+from __future__ import annotations
+
 import json
 from copy import deepcopy
 from datetime import datetime
 from typing import Optional, TYPE_CHECKING
 
-from PySide6.QtCore import QObject, Signal, Slot, Property
+from PySide2.QtCore import QObject, Signal, Slot, Property
 from loguru import logger
 
 from src.core.schedule.model import (
@@ -41,7 +43,7 @@ class ClassSwapManager(QObject):
 
     # ── 数据查询 ────────────────────────────────────────────
 
-    @Slot(int, int, result=list)
+    @Slot(int, int, result="QVariantList")
     def getDayEntries(self, day_of_week: int, week_of_cycle: int) -> list:
         """
         获取指定 星期+周次 的当日课程列表（已应用 override）
@@ -55,7 +57,7 @@ class ClassSwapManager(QObject):
         """
         return self._get_day_entries(day_of_week, week_of_cycle, include_non_class=False)
 
-    @Slot(result=list)
+    @Slot(result="QVariantList")
     def getAllSubjects(self) -> list[dict]:
         """获取所有科目"""
         return [subject.model_dump() for subject in self.app_central.schedule_manager.schedule.subjects]  
@@ -374,7 +376,7 @@ class ClassSwapManager(QObject):
 
         return len(self._swap_records) > 0
 
-    @Slot(result=list)
+    @Slot(result="QVariantList")
     def getSwapRecords(self) -> list:
         """获取今天的换课记录"""
         return self._swap_records

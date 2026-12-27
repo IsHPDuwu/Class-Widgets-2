@@ -1,8 +1,8 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import re
 
-from PySide6.QtCore import QCoreApplication
+from PySide2.QtCore import QCoreApplication
 
 
 _VERSION_MISMATCH = re.compile(

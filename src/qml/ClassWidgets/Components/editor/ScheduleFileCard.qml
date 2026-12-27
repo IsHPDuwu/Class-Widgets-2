@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
 
 // 编辑器首页网格布局使用的课程表文件卡片。
 Rectangle {
@@ -99,6 +99,6 @@ Rectangle {
     }
 
     TapHandler { acceptedButtons: Qt.LeftButton; onTapped: root.selectionMode ? root.selectionToggled() : root.clicked() }
-    TapHandler { acceptedButtons: Qt.RightButton; onTapped: root.contextMenuRequested(point.position.x, point.position.y) }
+    TapHandler { acceptedButtons: Qt.RightButton; onTapped: (eventPoint) => root.contextMenuRequested(eventPoint.position.x, eventPoint.position.y) }
     HoverHandler { id: hoverHandler }
 }

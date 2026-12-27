@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import RinUI
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 import "../ColorPalette.js" as ColorPalette
 
 Item {
@@ -124,7 +124,7 @@ Item {
         : entry.type === "break"
             ? "#D7EAC2"
             : "#E7E0F4"
-    readonly property color surfaceColor: Qt.alpha(
+    readonly property color surfaceColor: Utils.alpha(
         ColorPalette.atLuminance(baseColor, Theme.currentTheme.isDark ? 0.05 : 0.72),
         0.75
     )

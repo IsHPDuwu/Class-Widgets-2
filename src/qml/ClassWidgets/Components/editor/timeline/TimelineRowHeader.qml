@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 
 Item {
     id: root
@@ -72,9 +72,9 @@ Item {
             height: ruleLabel.implicitHeight + 2
             radius: height / 2
             anchors.verticalCenter: parent.verticalCenter
-            color: Qt.alpha(Colors.proxy.systemNeutralColor, 0.1)
+            color: Utils.alpha(Colors.proxy.systemNeutralColor, 0.1)
             border.width: 1
-            border.color: Qt.alpha(Colors.proxy.textColor, 0.02)
+            border.color: Utils.alpha(Colors.proxy.textColor, 0.02)
             Text {
                 id: ruleLabel
                 anchors.centerIn: parent

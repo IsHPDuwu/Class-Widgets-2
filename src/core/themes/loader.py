@@ -15,7 +15,7 @@ from typing import Optional
 
 from packaging.version import Version, InvalidVersion
 from packaging.specifiers import SpecifierSet
-from PySide6.QtCore import QUrl, QCoreApplication
+from PySide2.QtCore import QUrl, QCoreApplication
 from loguru import logger
 
 from src.core.storage.directories import THEMES_PATH
@@ -78,7 +78,7 @@ class ThemeLoader:
                 elif isinstance(preview_path, str):
                     preview_file = Path(preview_path)
                     if preview_file.exists():
-                        meta["preview"] = QUrl.fromLocalFile(preview_file)
+                        meta["preview"] = QUrl.fromLocalFile(str(preview_file))
                     else:
                         logger.warning(f"Preview file does not exist: {preview_file}")
                         meta["preview"] = None

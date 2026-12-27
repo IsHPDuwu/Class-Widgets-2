@@ -1,8 +1,12 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NotRequired, Optional, TypedDict
+from typing import Dict, List, Optional, TypedDict, Union
 
-from PySide6.QtCore import QUrl
+from typing_extensions import NotRequired
+
+from PySide2.QtCore import QUrl
 
 from src.core.notification.model import NotificationPayload
 
@@ -107,7 +111,7 @@ class PluginMeta(TypedDict, total=False):
     api_version: str
     entry: str
     author: str
-    icon: str | QUrl
+    icon: Union[str, QUrl]
     _type: str
     _class: type
     _path: Optional[Path]
@@ -124,6 +128,6 @@ class PluginConflict(TypedDict):
 
 
 class PluginImportResult(TypedDict):
-    new_plugins: list[str]
-    updated_plugins: list[str]
-    all_imported: list[str]
+    new_plugins: List[str]
+    updated_plugins: List[str]
+    all_imported: List[str]

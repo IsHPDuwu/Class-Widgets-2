@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 from copy import deepcopy
 from datetime import datetime, timedelta
 from typing import Optional
 
-from PySide6.QtCore import QObject, Property, Signal, Slot, QTimer
-from PySide6.QtQml import QJSValue
+from PySide2.QtCore import QObject, Property, Signal, Slot, QTimer
+from PySide2.QtQml import QJSValue
 from loguru import logger
 
 from src.core.schedule import ScheduleData, Subject, Timeline, Entry, EntryType
@@ -343,7 +345,7 @@ class ScheduleEditor(QObject):
         return next((s for s in self.schedule.subjects if s.id == subject_id), None)
 
     # Day 操作
-    @Slot(list, "QVariant", str, result=str)
+    @Slot("QVariantList", "QVariant", str, result=str)
     def addDay(self, day_of_week: Optional[list[int]] = None, weeks=None, date: str = "") -> str:
         """添加日程"""
         day = Timeline(
@@ -360,7 +362,7 @@ class ScheduleEditor(QObject):
         self.updated.emit()
         return day.id
 
-    @Slot(str, list, "QVariant", str)
+    @Slot(str, "QVariantList", "QVariant", str)
     def updateDay(self, day_id: str, day_of_week: Optional[list[int]] = None,
                    weeks: WeekType | str | list[int] | Optional[int] = None, date: str = "") -> None:
         """更新日程"""
@@ -693,7 +695,7 @@ class ScheduleEditor(QObject):
         return None
 
     # Override
-    @Slot(str, list, "QVariant", result=str)
+    @Slot(str, "QVariantList", "QVariant", result=str)
     def findOverride(self, entry_id: str, day_of_week, weeks) -> Optional[str]:
         """
         查找已有 override，返回其 id，如不存在返回空字符串
@@ -711,7 +713,7 @@ class ScheduleEditor(QObject):
             return o.id
         return None
 
-    @Slot(str, list, "QVariant", str, str, result=bool)
+    @Slot(str, "QVariantList", "QVariant", str, str, result=bool)
     def addOverride(self, entry_id: str, day_of_week, weeks, subject_id="", title=""):
         weeks = normalize_week_rule(_jsvalue_to_python(weeks))
         override = Timetable(
@@ -1054,14 +1056,14 @@ class ScheduleEditor(QObject):
             return {}
         return self.schedule.meta.model_dump()
 
-    @Property(list, notify=subjectsChanged)
+    @Property("QVariantList", notify=subjectsChanged)
     def subjects(self) -> list[dict]:
         """获取所有科目"""
         if not self.schedule:
             return []
         return [subject.model_dump() for subject in self.schedule.subjects]
 
-    @Property(list, notify=daysChanged)
+    @Property("QVariantList", notify=daysChanged)
     def days(self) -> list[dict]:
         """获取所有日程"""
         return self._days_data
@@ -1071,12 +1073,12 @@ class ScheduleEditor(QObject):
         """条目变化版本，用于刷新依赖嵌套 entries 的 QML 绑定。"""
         return self._entries_revision
 
-    @Property(list, notify=entriesChanged)
+    @Property("QVariantList", notify=entriesChanged)
     def entriesData(self) -> list[dict]:
         """获取包含最新条目的日程快照，不触发时间线列表刷新。"""
         return self._entries_data
 
-    @Property(list, notify=overridesChanged)
+    @Property("QVariantList", notify=overridesChanged)
     def overrides(self) -> list[Timetable]:
         """获取所有条目"""
         if not self.schedule:

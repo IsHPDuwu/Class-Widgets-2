@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Shapes as Shapes
-import Qt5Compat.GraphicalEffects as Effects
-import RinUI
+import QtQuick 2.15
+import QtQuick.Shapes 1.15 as Shapes
+import QtGraphicalEffects 1.15 as Effects
+import RinUI 1.0
 import ClassWidgets.Theme 1.0 as BaseTheme
 
 
@@ -12,7 +12,7 @@ BaseTheme.BaseWidget {
     // transparent at the API level so BaseWidget does not add another fill.
     cornerRadius: 24
     backgroundColor: "transparent"
-    readonly property bool isTransparent: Qt.color(backgroundColor).a === 0
+    readonly property bool isTransparent: Utils.color(backgroundColor).a === 0
     borderColor: "transparent"
 
     backgroundArea: Item {
@@ -28,14 +28,14 @@ BaseTheme.BaseWidget {
                 GradientStop {
                     position: 0
                     color: Theme.isDark()
-                        ? Qt.alpha("#87a3a9", 0.50)
-                        : Qt.alpha("#b4dbe4", 0.50)
+                        ? Utils.alpha("#87a3a9", 0.50)
+                        : Utils.alpha("#b4dbe4", 0.50)
                 }
                 GradientStop {
                     position: 1
                     color: Theme.isDark()
-                        ? Qt.alpha("#1e1d22", 0.50)
-                        : Qt.alpha("#fbfaff", 0.50)
+                        ? Utils.alpha("#1e1d22", 0.50)
+                        : Utils.alpha("#fbfaff", 0.50)
                 }
             }
             opacity: Configs.data.preferences.opacity
@@ -61,10 +61,10 @@ BaseTheme.BaseWidget {
                 start: Qt.point(0, 0)
                 end: Qt.point(width, 0)
                 gradient: Gradient {
-                    GradientStop { position: 0.003; color: Qt.alpha("#000000", 0.06) }
-                    GradientStop { position: 0.380; color: Qt.alpha("#000000", 0.0) }
-                    GradientStop { position: 0.662; color: Qt.alpha("#000000", 0.0) }
-                    GradientStop { position: 0.997; color: Qt.alpha("#000000", 0.06) }
+                    GradientStop { position: 0.003; color: Utils.alpha("#000000", 0.06) }
+                    GradientStop { position: 0.380; color: Utils.alpha("#000000", 0.0) }
+                    GradientStop { position: 0.662; color: Utils.alpha("#000000", 0.0) }
+                    GradientStop { position: 0.997; color: Utils.alpha("#000000", 0.06) }
                 }
             }
         }
@@ -81,13 +81,13 @@ BaseTheme.BaseWidget {
                 focalX: centerX
                 focalY: centerY
                 focalRadius: Math.max(width, height) * 0.60
-                GradientStop { position: 0.00; color: Qt.alpha("#ffffff", Theme.isDark() ? 0.395 : 0.517) }
-                GradientStop { position: 0.260; color: Qt.alpha("#ffffff", Theme.isDark() ? 0.309 : 0.405) }
-                GradientStop { position: 0.293; color: Qt.alpha("#ffffff", Theme.isDark() ? 0.130 : 0.170) }
-                GradientStop { position: 0.442; color: Qt.alpha("#ffffff", 0.0) }
-                GradientStop { position: 0.83; color: Qt.alpha("#ffffff", 0.0) }
-                GradientStop { position: 0.933; color: Qt.alpha("#ffffff", Theme.isDark() ? 0.185 : 0.244) }
-                GradientStop { position: 1.00; color: Qt.alpha("#ffffff", Theme.isDark() ? 0.359 : 0.473) }
+                GradientStop { position: 0.00; color: Utils.alpha("#ffffff", Theme.isDark() ? 0.395 : 0.517) }
+                GradientStop { position: 0.260; color: Utils.alpha("#ffffff", Theme.isDark() ? 0.309 : 0.405) }
+                GradientStop { position: 0.293; color: Utils.alpha("#ffffff", Theme.isDark() ? 0.130 : 0.170) }
+                GradientStop { position: 0.442; color: Utils.alpha("#ffffff", 0.0) }
+                GradientStop { position: 0.83; color: Utils.alpha("#ffffff", 0.0) }
+                GradientStop { position: 0.933; color: Utils.alpha("#ffffff", Theme.isDark() ? 0.185 : 0.244) }
+                GradientStop { position: 1.00; color: Utils.alpha("#ffffff", Theme.isDark() ? 0.359 : 0.473) }
             }
             z: 99
         }
@@ -107,8 +107,8 @@ BaseTheme.BaseWidget {
                     start: Qt.point(0, 0)
                     end: Qt.point(0, height)
                     gradient: Gradient {
-                        GradientStop { position: 0.00; color: Qt.alpha("#8d8d8d", 0.65) }
-                        GradientStop { position: 1.00; color: Qt.alpha("#272727", 0.45) }
+                        GradientStop { position: 0.00; color: Utils.alpha("#8d8d8d", 0.65) }
+                        GradientStop { position: 1.00; color: Utils.alpha("#272727", 0.45) }
                     }
                 }
             }
@@ -140,10 +140,10 @@ BaseTheme.BaseWidget {
                     start: Qt.point(0, 0)
                     end: Qt.point(width, height)
                     gradient: Gradient {
-                        GradientStop { position: 0.00; color: Qt.alpha("#ffffff", Theme.isDark() ? 0.55 : 0.80) }
-                        GradientStop { position: 0.50; color: Qt.alpha("#ffffff", 0.0) }
-                        GradientStop { position: 0.60; color: Qt.alpha("#ffffff", 0.0) }
-                        GradientStop { position: 1.00; color: Qt.alpha("#ffffff", Theme.isDark() ? 0.35 : 0.60) }
+                        GradientStop { position: 0.00; color: Utils.alpha("#ffffff", Theme.isDark() ? 0.55 : 0.80) }
+                        GradientStop { position: 0.50; color: Utils.alpha("#ffffff", 0.0) }
+                        GradientStop { position: 0.60; color: Utils.alpha("#ffffff", 0.0) }
+                        GradientStop { position: 1.00; color: Utils.alpha("#ffffff", Theme.isDark() ? 0.35 : 0.60) }
                     }
                 }
             }

@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 from random import choice
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QCoreApplication
+from PySide2.QtCore import QCoreApplication
 
 if TYPE_CHECKING:
     from src.core.schedule.model import Subject

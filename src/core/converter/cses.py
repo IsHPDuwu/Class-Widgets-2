@@ -1,10 +1,14 @@
+from __future__ import annotations
+
+from __future__ import annotations
+
 from collections import defaultdict
 from datetime import datetime
-from typing import Literal
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from PySide6.QtCore import QLocale
-from PySide6.QtWidgets import QApplication
+from PySide2.QtCore import QLocale
+from PySide2.QtWidgets import QApplication
 
 from src import __CSES_SCHEMA_VERSION__
 from src.core.schedule.model import (
@@ -43,7 +47,7 @@ _WEEKDAY_ALIASES = {
 
 
 class CSESClass(BaseModel):
-    subject: str | None = None
+    subject: Optional[str] = None
     start_time: str
     end_time: str
 
@@ -52,9 +56,9 @@ class CSESClass(BaseModel):
 
 class CSESSchedule(BaseModel):
     name: str = ""
-    enable_day: int | None = Field(default=None, ge=1, le=7)
+    enable_day: Optional[int] = Field(default=None, ge=1, le=7)
     weeks: Literal["all", "odd", "even"] = "all"
-    classes: list[CSESClass] = Field(default_factory=list)
+    classes: List[CSESClass] = Field(default_factory=list)
 
     model_config = ConfigDict(extra="allow")
 
@@ -96,17 +100,17 @@ class CSESSchedule(BaseModel):
 
 class CSESSubject(BaseModel):
     name: str = "Unknown"
-    simplified_name: str | None = None
-    teacher: str | None = None
-    room: str | None = None
+    simplified_name: Optional[str] = None
+    teacher: Optional[str] = None
+    room: Optional[str] = None
 
     model_config = ConfigDict(extra="allow")
 
 
 class CSESDocument(BaseModel):
     version: int
-    subjects: list[CSESSubject] = Field(default_factory=list)
-    schedules: list[CSESSchedule] = Field(default_factory=list)
+    subjects: List[CSESSubject] = Field(default_factory=list)
+    schedules: List[CSESSchedule] = Field(default_factory=list)
 
     model_config = ConfigDict(extra="allow")
 
@@ -173,13 +177,12 @@ def to_schedule(document: CSESDocument) -> ScheduleData:
 
         entries = fill_short_breaks(entries)
 
-        match schedule.weeks:
-            case "odd":
-                weeks = WeekType.ODD
-            case "even":
-                weeks = WeekType.EVEN
-            case _:
-                weeks = WeekType.ALL
+        if schedule.weeks == "odd":
+            weeks = WeekType.ODD
+        elif schedule.weeks == "even":
+            weeks = WeekType.EVEN
+        else:
+            weeks = WeekType.ALL
 
         if weeks == WeekType.ALL:
             skeleton: list[Entry] = []

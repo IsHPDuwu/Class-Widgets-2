@@ -3,9 +3,9 @@ import platform
 from pathlib import Path
 
 from loguru import logger
-from PySide6.QtCore import QObject, QPoint, Signal
-from PySide6.QtGui import QCursor, QIcon
-from PySide6.QtWidgets import QSystemTrayIcon
+from PySide2.QtCore import QObject, QPoint, Signal
+from PySide2.QtGui import QCursor, QIcon
+from PySide2.QtWidgets import QSystemTrayIcon
 
 from src.core import ASSETS_PATH
 

@@ -1,6 +1,6 @@
-import QtQuick
-import QtQuick.Controls
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import RinUI 1.0
 
 // Fluent 拆分按钮 / Split button
 // 左侧为主操作，右侧箭头展开下拉菜单（"重新启动并进入安全模式" 这类默认动作）。
@@ -29,7 +29,7 @@ Item {
             return accent
         }
         border.width: Theme.currentTheme.appearance.borderWidth
-        border.color: Qt.alpha("#FFFFFF", 0.08)
+        border.color: Utils.alpha("#FFFFFF", 0.08)
 
         Behavior on color {
             ColorAnimation { duration: Utils.appearanceSpeed; easing.type: Easing.OutQuart }
@@ -56,7 +56,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: 1
         height: parent.height - 2
-        color: Qt.alpha("#FFFFFF", 0.12)
+        color: Utils.alpha("#FFFFFF", 0.12)
     }
 
     Button {

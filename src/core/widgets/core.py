@@ -1,8 +1,10 @@
-﻿from pathlib import Path
+from __future__ import annotations
+
+from pathlib import Path
 
 from loguru import logger
-from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QCursor, QGuiApplication, QRegion
+from PySide2.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
+from PySide2.QtGui import QCursor, QGuiApplication, QRegion
 
 from src.core import QML_PATH
 from src.core.storage.directories import CW_PATH
@@ -29,7 +31,7 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self.accepts_input = True
         self._theme_reloading = False
 
-        self.engine.addImportPath(CW_PATH)
+        self.engine.addImportPath(str(CW_PATH))
         self.qml_main_path = Path(QML_PATH / "MainInterface.qml")
         self.interactive_rect = QRegion()
         self._mask_update_pending = False
@@ -49,7 +51,9 @@ class WidgetsWindow(ReleasableWindow, QObject):
         self.engine.setUrlInterceptor(self.interceptor)
 
         self.engine.objectCreated.connect(self.on_qml_ready, type=Qt.ConnectionType.QueuedConnection)
-        self.engine.warnings.connect(self._on_qml_warnings)
+        # Note: Do not connect QQmlEngine.warnings directly in PySide2 5.15,
+        # as Shiboken2 can deadlock on QList<QQmlError> emission during engine.load().
+        # RinUIWindow._load_qml_url already captures and logs QML warnings safely.
 
         self.app_central.wake_controller.activeChanged.connect(self._on_wake_active_changed)
         self.app_central.wake_controller.fullyHideChanged.connect(self._on_fully_hide_changed)
@@ -391,13 +395,17 @@ class WidgetsWindow(ReleasableWindow, QObject):
 
         widgets_loader = obj.findChild(QObject, "widgetsLoader")
         if widgets_loader:
-            widgets_loader.geometryChanged.connect(self.schedule_mask_update)
+            # In PySide2 5.15, QQuickItem.geometryChanged is a C++ virtual method
+            # that shadows a QML signal of the same name. Prefer maskGeometryChanged.
+            if hasattr(widgets_loader, "maskGeometryChanged"):
+                widgets_loader.maskGeometryChanged.connect(self.schedule_mask_update)
             widgets_loader.contentGeometryChanged.connect(self.schedule_mask_update)
 
             # 连接浮窗容器的几何变化信号
             floating_container = obj.findChild(QObject, "floatingWidgetContainer")
             if floating_container:
-                floating_container.geometryChanged.connect(self.schedule_mask_update)
+                if hasattr(floating_container, "maskGeometryChanged"):
+                    floating_container.maskGeometryChanged.connect(self.schedule_mask_update)
                 logger.info("Floating widget container connected for mask updates")
 
             self.schedule_mask_update()
@@ -671,7 +679,14 @@ class WidgetsWindow(ReleasableWindow, QObject):
             ):
                 if self._wayland_hover_enabled() or self._wayland_hover_active:
                     try:
-                        position = event.position()
+                        if hasattr(event, "position"):
+                            position = event.position()
+                        elif hasattr(event, "localPos"):
+                            position = event.localPos()
+                        elif hasattr(event, "posF"):
+                            position = event.posF()
+                        else:
+                            position = event.pos()
                         point = QPoint(int(position.x()), int(position.y()))
                     except Exception:
                         point = None

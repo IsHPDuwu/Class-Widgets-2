@@ -1,7 +1,6 @@
-import QtQuick
-import QtQuick.Effects
-import QtQuick.Shapes
-import RinUI
+import QtQuick 2.15
+import QtQuick.Shapes 1.15
+import RinUI 1.0
 
 Item {
     id: root
@@ -17,31 +16,41 @@ Item {
         Gradient {
             id: lightGradient
             GradientStop { position: 0.0; color: "#72BBCF" }
-            GradientStop { position: 0.8; color: Qt.alpha("#72BBCF", 0) }
+            GradientStop { position: 0.8; color: Utils.alpha("#72BBCF", 0) }
         }
 
         // 2. 定义暗色主题渐变
         Gradient {
             id: darkGradient
-            GradientStop { position: 0.0; color: Qt.alpha("#0A343F", 1) }
-            GradientStop { position: 0.8; color: Qt.alpha("#0A343F", 0) }
+            GradientStop { position: 0.0; color: Utils.alpha("#0A343F", 1) }
+            GradientStop { position: 0.8; color: Utils.alpha("#0A343F", 0) }
         }
     }
 
 
-    Rectangle {
+    Shape {
         // sun light
         anchors.fill: parent
         visible: !Theme.isDark()
-        gradient: RadialGradient {
-            centerX: root.width * 0.34
-            centerY: 0
-            focalX: centerX
-            focalY: centerY
-            focalRadius: Math.max(root.width, root.height) * 0.92
+        ShapePath {
+            strokeWidth: -1
+            strokeColor: "transparent"
+            fillGradient: RadialGradient {
+                centerX: root.width * 0.34
+                centerY: 0
+                centerRadius: Math.max(root.width, root.height) * 0.92
+                focalX: centerX
+                focalY: centerY
+                focalRadius: 0
 
-            GradientStop { position: 0.0; color: "#00fbfbf7" }
-            GradientStop { position: 1.0; color: "#fbfbf7" }
+                GradientStop { position: 0.0; color: "#00fbfbf7" }
+                GradientStop { position: 1.0; color: "#fbfbf7" }
+            }
+            startX: 0; startY: 0
+            PathLine { x: root.width; y: 0 }
+            PathLine { x: root.width; y: root.height }
+            PathLine { x: 0; y: root.height }
+            PathLine { x: 0; y: 0 }
         }
     }
 

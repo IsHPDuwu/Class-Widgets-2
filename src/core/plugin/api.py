@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 from loguru import logger
-from PySide6.QtCore import QObject, Signal
+from PySide2.QtCore import QObject, Signal
 from src import __plugin_api_version__
 
 # 导入所有API功能组件

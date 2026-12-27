@@ -1,6 +1,6 @@
 pragma Singleton
 import QtQuick 2.15
-import ClassWidgets.Components
+import ClassWidgets.Components 1.0
 
 QtObject {
     id: whatsNewData

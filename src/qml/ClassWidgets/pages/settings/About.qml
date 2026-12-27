@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import Qt5Compat.GraphicalEffects
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import QtGraphicalEffects 1.15
 
 
 FluentPage {
@@ -24,7 +24,7 @@ FluentPage {
             fillMode: Image.PreserveAspectCrop
             // verticalAlignment: Image.AlignTop
 
-            layer.enabled: true
+            layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
             layer.effect: OpacityMask {
                 maskSource: Rectangle {
                     width: banner.width

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from pathlib import Path
-from PySide6.QtCore import QUrl, Qt, QObject
-from PySide6.QtQml import QQmlAbstractUrlInterceptor
+from PySide2.QtCore import QUrl, Qt, QObject
+from PySide2.QtQml import QQmlAbstractUrlInterceptor
 from loguru import logger
 from src.core.storage.directories import QML_PATH
 import time
@@ -10,7 +10,8 @@ from typing import Optional, TYPE_CHECKING
 
 class ThemeUrlInterceptor(QQmlAbstractUrlInterceptor):
     def __init__(self, parent=None):
-        super().__init__(parent)
+        super().__init__()
+        self._parent = parent
         self._current_theme_path: Optional[Path] = None
         self._nonce: str = str(int(time.time() * 1000))
         self._target_path = "ClassWidgets/theme"
@@ -30,6 +31,30 @@ class ThemeUrlInterceptor(QQmlAbstractUrlInterceptor):
         else:
             logger.warning(f"Invalid theme path set: {theme_path}")
             self._current_theme_path = None
+
+    @staticmethod
+    def _resolve_existing_path(base: Path, relative_part: str) -> Optional[Path]:
+        """Resolve relative_part under base, tolerating directory-case differences on POSIX."""
+        direct = base / relative_part
+        if direct.exists():
+            return direct
+        current = base
+        for part in Path(relative_part).parts:
+            candidate = current / part
+            if candidate.exists():
+                current = candidate
+                continue
+            if not current.is_dir():
+                return None
+            lower_part = part.lower()
+            matched = next(
+                (entry for entry in current.iterdir() if entry.name.lower() == lower_part),
+                None,
+            )
+            if matched is None:
+                return None
+            current = matched
+        return current if current.exists() else None
 
     def intercept(self, url: QUrl, type: QQmlAbstractUrlInterceptor.DataType) -> QUrl:
         """
@@ -74,8 +99,8 @@ class ThemeUrlInterceptor(QQmlAbstractUrlInterceptor):
             p = Path(source_path_str)
             if p.exists():
                 return url
-            default_file = QML_PATH / relative_part
-            if default_file.exists():
+            default_file = self._resolve_existing_path(QML_PATH, relative_part)
+            if default_file is not None:
                 q = QUrl.fromLocalFile(str(default_file))
                 q.setQuery(f"t={self._nonce}")
                 return q
@@ -84,19 +109,18 @@ class ThemeUrlInterceptor(QQmlAbstractUrlInterceptor):
         try:
             # 获得各个主题 ClassWidgets/theme 在路径中的实际的位置
             # 构建目标路径
-            target_file = self._current_theme_path / relative_part
-            
-            if target_file.exists():
+            target_file = self._resolve_existing_path(self._current_theme_path, relative_part)
+
+            if target_file is not None:
                 q = QUrl.fromLocalFile(str(target_file))
                 q.setQuery(f"t={self._nonce}")
                 return q
-            else:
-                default_file = QML_PATH / relative_part
-                if default_file.exists():
-                    q = QUrl.fromLocalFile(str(default_file))
-                    q.setQuery(f"t={self._nonce}")
-                    return q
-            
+            default_file = self._resolve_existing_path(QML_PATH, relative_part)
+            if default_file is not None:
+                q = QUrl.fromLocalFile(str(default_file))
+                q.setQuery(f"t={self._nonce}")
+                return q
+
         except Exception as e:
             logger.error(f"Error intercepting URL {url}: {e}")
 

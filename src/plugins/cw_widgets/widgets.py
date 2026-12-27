@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from PySide6.QtCore import Slot, QCoreApplication
+from PySide2.QtCore import Slot, QCoreApplication
 
 from src.core.storage.directories import QML_PATH
 from src.core.plugin import CW2Plugin
@@ -92,7 +92,7 @@ class Plugin(CW2Plugin):
                 default_settings=widget.get("default_settings"),
             )
 
-    @Slot(result=dict)
+    @Slot(result="QVariantMap")
     def getDateTime(self):
         current_time = self.api.runtime.current_time
         return {

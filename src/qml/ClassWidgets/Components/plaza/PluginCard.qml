@@ -1,10 +1,9 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
-import QtQuick.Layouts 2.15
-import Qt5Compat.GraphicalEffects
-import QtQuick.Effects
-import RinUI
-import ClassWidgets.Components
+import QtQuick.Layouts 1.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 
 Item {
     id: root
@@ -44,26 +43,16 @@ Item {
 
     Behavior on liftY { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
-    // 悬停阴影：用 opacity 显隐，但 layer 必须常驻。
-    // 悬停由 QQuickDeliveryAgent 在派发 HoverEvent 时同步计算，若此时翻转
-    // layer.enabled 就会同步创建/销毁 layer 及其 effect 子项，派发器遍历的
-    // 子项快照会因此出现悬垂指针，滚动时踩到 isVisible() 直接 SIGSEGV。
-    Rectangle {
+    // 悬停阴影：使用 RinUI 的 RectangularShadow（Qt 5.15 兼容）并以 opacity 显隐，
+    // 避免悬停帧内翻转 layer.enabled 导致渲染树失效。
+    RectangularShadow {
         id: shadowSource
         anchors.fill: parent
         radius: card.radius
-        color: Colors.proxy.backgroundColor
+        color: Utils.alpha("#333333", 0.1)
+        offset.y: 3
+        blur: 14
         opacity: card.hovered && !root.isLoading ? 1 : 0
-
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            autoPaddingEnabled: true
-            shadowEnabled: true
-            shadowColor: "#333333"
-            shadowOpacity: 0.1
-            shadowVerticalOffset: 3
-            shadowBlur: 0.6
-        }
     }
 
     Card {
@@ -79,7 +68,7 @@ Item {
             anchors.fill: parent
             radius: card.radius
             color: card.down ? Colors.proxy.controlPressedColor
-                 : card.hovered ? Qt.alpha("white", 0.15)
+                 : card.hovered ? Utils.alpha("white", 0.15)
                  : root.transparent ? "transparent" : card.backgroundColor
         }
 

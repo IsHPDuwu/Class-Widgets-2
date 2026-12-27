@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import RinUI
-import ClassWidgets.Easing
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import RinUI 1.0
+import ClassWidgets.Easing 1.0
 
 /*
  * WidgetsLayout —— 小组件横向排布（水平 ListView）

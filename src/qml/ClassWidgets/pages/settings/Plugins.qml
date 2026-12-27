@@ -1,9 +1,9 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import Qt5Compat.GraphicalEffects
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import QtGraphicalEffects 1.15
+import ClassWidgets.Components 1.0
 
 
 FluentPage {
@@ -363,7 +363,7 @@ FluentPage {
                                     size: "icon" in modelData ? 48 : 32
                                     opacity: "icon" in modelData ? 1 : 0.5
 
-                                    layer.enabled: true
+                                    layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
                                     layer.effect: OpacityMask {
                                         anchors.fill: parent
                                         maskSource: Rectangle {
@@ -477,13 +477,12 @@ FluentPage {
                                             enabled: !PluginManager.plazaInstallActive
                                             visible: {
                                                 var state = PluginManager.pluginUpdateStates[modelData.id]
-                                                return state && state.update_available
+                                                return Boolean(state && state.update_available)
                                             }
                                             onTriggered: PluginManager.installPlazaUpdate(modelData.id)
                                         }
 
                                         Menu {
-                                            icon.name: "ic_fluent_open_20_regular"
                                             title: qsTr("Open In")
                                             MenuItem {
                                                 icon.name: "ic_fluent_folder_open_20_regular"

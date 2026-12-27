@@ -10,6 +10,14 @@ APP_NAME = "Class Widgets 2.exe"
 PROTECTED_PATHS = {"portable", "data", "configs", "plugins", "themes", "logs", "cache", "temp", "audio"}
 
 
+def _is_relative_to(path: Path, other: Path) -> bool:
+    try:
+        path.relative_to(other)
+        return True
+    except ValueError:
+        return False
+
+
 class WindowsUpdater:
     """
     解压并替换更新
@@ -40,7 +48,7 @@ class WindowsUpdater:
                 if parts[0].casefold() in PROTECTED_PATHS:
                     continue
                 destination = target_dir.joinpath(*parts)
-                if not destination.resolve().is_relative_to(target_dir):
+                if not _is_relative_to(destination.resolve(), target_dir):
                     raise ValueError(f"Update destination escapes installation: {destination}")
                 members.append(member)
             z.extractall(extract_dir, members=members)

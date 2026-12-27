@@ -1,9 +1,10 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import ClassWidgets.Components
-import ClassWidgets.Data
+import QtQuick 2.15
+import QtQuick.Window 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
+import ClassWidgets.Data 1.0
 
 ApplicationWindow {
     id: whatsNewWindow

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import shutil
 import sys
 from contextlib import contextmanager
@@ -5,9 +7,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, TYPE_CHECKING
 
-from PySide6.QtCore import Slot, QObject, Signal, Property, QUrl, QCoreApplication
-from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QApplication, QFileDialog
+from PySide2.QtCore import Slot, QObject, Signal, Property, QUrl, QCoreApplication
+from PySide2.QtGui import QDesktopServices
+from PySide2.QtWidgets import QApplication, QFileDialog
 from loguru import logger
 
 from src.bootstrap import get_dev_launch_options
@@ -39,19 +41,19 @@ class PluginManager(QObject):
     pluginImportFailed = Signal(str)
     pluginInstallStatusChanged = Signal(str)
     pluginInstallProgressChanged = Signal(float)
-    pluginInstallSucceeded = Signal(str, str)
+    pluginInstallSucceeded = Signal(str, str, arguments=["pluginId", "version"])
     pluginInstallFailed = Signal(str)
     plazaPluginsChanged = Signal()
     plazaUpdatesCheckingChanged = Signal()
     pluginUpdateStatesChanged = Signal()
     plazaActivityChanged = Signal()
     showPlazaDownloadsRequested = Signal()
-    plazaUpdateCheckCompleted = Signal(bool, object)
+    plazaUpdateCheckCompleted = Signal(bool, object, arguments=["success", "updates"])
     pluginInstallCancelled = Signal(str)
     pluginInstallSettled = Signal()
     pluginPendingOperationsChanged = Signal()
-    plazaTransferSucceeded = Signal(str, str, str)
-    plazaTransferFailed = Signal(str, str, str)
+    plazaTransferSucceeded = Signal(str, str, str, arguments=["pluginId", "version", "kind"])
+    plazaTransferFailed = Signal(str, str, str, arguments=["pluginId", "message", "kind"])
     plazaTransferCancelled = Signal(str)
 
     def __init__(self, plugin_api: PluginAPI, app_central: "AppCentral"):

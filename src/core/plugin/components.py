@@ -1,10 +1,12 @@
+from __future__ import annotations
+
 import sys
 from pathlib import Path
 from typing import Callable, Optional, cast, TYPE_CHECKING
 from urllib.parse import urlparse
 from typing import Any, Optional, cast, TYPE_CHECKING
 from datetime import datetime
-from PySide6.QtCore import Signal, QObject
+from PySide2.QtCore import Signal, QObject
 from loguru import logger
 
 from src.core.config.model import ConfigBaseModel, PluginsConfig
@@ -344,10 +346,15 @@ class ActionsAPI(BaseAPI):
                 )
             return record["signal"]
 
+        signal_kwargs = (
+            {"arguments": [f"arg{i}" for i in range(len(parameter_types))]}
+            if len(parameter_types) > 1
+            else {}
+        )
         emitter_type = type(
             f"ActionEmitter_{len(self._actions)}",
             (QObject,),
-            {"triggered": Signal(*parameter_types)},
+            {"triggered": Signal(*parameter_types, **signal_kwargs)},
         )
         emitter = emitter_type(self)
         signal = emitter.triggered

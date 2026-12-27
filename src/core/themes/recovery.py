@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from PySide6.QtCore import QObject, QTimer, Slot
+from PySide2.QtCore import QObject, QTimer, Slot
 from loguru import logger
 
 from src.core.themes.manager import DEFAULT_THEME_ID

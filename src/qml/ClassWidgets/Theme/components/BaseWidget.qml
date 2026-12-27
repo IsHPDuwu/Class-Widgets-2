@@ -1,8 +1,9 @@
-import QtQuick
-import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects as Effects
+import QtQuick 2.15
+import QtQuick.Layouts 1.15
+import QtGraphicalEffects 1.15 as Effects
 import ClassWidgets.Theme 1.0
-import ClassWidgets.Easing
+import ClassWidgets.Easing 1.0
+import RinUI 1.0
 
 
 Item {
@@ -141,7 +142,7 @@ Item {
                 verticalOffset: 3
                 radius: 1.6
                 samples: 5
-                color: Qt.alpha("#000000", 0.25)
+                color: Utils.alpha("#000000", 0.25)
             }
         }
     }

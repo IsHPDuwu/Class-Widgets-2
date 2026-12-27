@@ -79,8 +79,8 @@ Class Widgets 2 是新一代的电子化课程表展示工具，基于比前代�
 
 ## 致谢
 ### 依赖
-- [PySide6](https://www.qt.io/qt-for-python)
-- [RinUI](https://github.com/rinlit-233-shiroko/rin-ui)
+- [PySide2](https://www.qt.io/qt-for-python)
+- [RinUI (PySide2)](https://github.com/IsHPDuwu/Rin-UI/tree/pyside2)
 - [Pydantic](https://docs.pydantic.dev/latest/)
 - [Loguru](https://github.com/Delgan/loguru)
 - [Requests](https://github.com/psf/requests)

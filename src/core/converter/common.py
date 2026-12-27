@@ -1,6 +1,14 @@
+from __future__ import annotations
+
 import json
 from datetime import date, datetime
-from itertools import pairwise
+from itertools import tee
+
+
+def _pairwise(iterable):
+    a, b = tee(iterable)
+    next(b, None)
+    return zip(a, b)
 from pathlib import Path
 from typing import Any
 
@@ -116,7 +124,7 @@ def fill_short_breaks(entries: list[Entry], max_gap_minutes: int = 30) -> list[E
     ]
     result = list(entries)
 
-    for previous, current in pairwise(class_entries):
+    for previous, current in _pairwise(class_entries):
         gap_start = _time_to_minutes(previous.endTime)
         gap_end = _time_to_minutes(current.startTime)
         gap_minutes = gap_end - gap_start

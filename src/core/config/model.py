@@ -1,29 +1,29 @@
 from __future__ import annotations
 
-from collections.abc import Callable
 from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Set, Union
 
 from loguru import logger
 from pydantic import BaseModel, Extra, Field, PrivateAttr, model_validator
-from PySide6.QtCore import QCoreApplication, QLocale
+from PySide2.QtCore import QCoreApplication, QLocale
 
 from src import __version__, __version_type__
 
 from ..notification import NotificationProviderConfig
 
-type JsonScalar = str | int | float | bool | None
-type JsonData = JsonScalar | dict[str, "JsonData"] | list["JsonData"]
+JsonScalar = Union[str, int, float, bool, None]
+JsonData = Union[JsonScalar, Dict[str, Any], List[Any]]
 
-GITHUB_MIRRORS: dict[str, str] = {
+GITHUB_MIRRORS: Dict[str, str] = {
     "gh_proxy": "https://gh-proxy.com/",
     "gitfast": "https://gitfast.top/",
 }
 
 
 class ConfigBaseModel(BaseModel):
-    _on_change: Callable[[], None] | None = PrivateAttr(default=None)
-    _config_path: str | None = PrivateAttr(default=None)
-    _locked_keys: set[str] = PrivateAttr(default_factory=set)
+    _on_change: Optional[Callable[[], None]] = PrivateAttr(default=None)
+    _config_path: Optional[str] = PrivateAttr(default=None)
+    _locked_keys: Set[str] = PrivateAttr(default_factory=set)
 
     def __init__(self, **data):
         super().__init__(**data)
@@ -129,7 +129,7 @@ class WakeConfig(ConfigBaseModel):
 class WidgetEntry(ConfigBaseModel):
     type_id: str
     instance_id: str
-    settings: dict[str, JsonData] | None = Field(default_factory=dict)
+    settings: Optional[Dict[str, JsonData]] = Field(default_factory=dict)
 
 class LocaleConfig(ConfigBaseModel):
     """
@@ -155,7 +155,7 @@ class HideInteractionsConfig(ConfigBaseModel):
     maximized: bool = False  # 窗口最大化
     fullscreen: bool = False   # 窗口全屏
     action: AutoHideAction = AutoHideAction.HIDE  # 触发隐藏时的行为（隐藏 / 切换迷你模式 / 浮窗 / 全部隐藏）
-    no_hide_subjects: list[str] = Field(default_factory=list)  # 永不自动隐藏的课程名称（对所有课表、所有隐藏触发条件生效）
+    no_hide_subjects: List[str] = Field(default_factory=list)  # 永不自动隐藏的课程名称（对所有课表、所有隐藏触发条件生效）
     last_exempt_schedule: str = ""  # “永不自动隐藏”选择器上次查看的课表（仅用于恢复界面状态）
 
     class Config:
@@ -187,11 +187,11 @@ class PreferencesConfig(ConfigBaseModel):
     widgets_offset_y: int = 24  # 垂直偏移
     widgets_layer: ZOrder = ZOrder.TOP  # 小组件置顶/置底
 
-    display: str | None = None  # 指定显示器
+    display: Optional[str] = None  # 指定显示器
     mini_mode: bool = False  # 迷你
     lighting_effect: bool = True  # 光影效果
     countdown_precision: CountdownPrecision = CountdownPrecision.SECOND  # 倒计时显示精度
-    shortcuts: list[str] = Field(default_factory=lambda: [
+    shortcuts: List[str] = Field(default_factory=lambda: [
         "com.classwidgets.settings",
         "com.classwidgets.schedules",
         "com.classwidgets.plugin-plaza",
@@ -200,7 +200,7 @@ class PreferencesConfig(ConfigBaseModel):
         "com.classwidgets.fully-hide",
     ])
 
-    widgets_presets: dict[str, list[WidgetEntry]] = Field(
+    widgets_presets: Dict[str, List[WidgetEntry]] = Field(
         default_factory=lambda: {
             "default": [
                 WidgetEntry(type_id="classwidgets.time", instance_id="8ee721ef-ab36-4c23-834d-2c666a6739a3"),
@@ -214,8 +214,8 @@ class PreferencesConfig(ConfigBaseModel):
     font: str = Field(default="Microsoft YaHei")  # 字体
     font_weight: int = 600  # 字重
 
-    floating_widget_x: int | None = None  # 浮窗位置 X
-    floating_widget_y: int | None = None  # 浮窗位置 Y
+    floating_widget_x: Optional[int] = None  # 浮窗位置 X
+    floating_widget_y: Optional[int] = None  # 浮窗位置 Y
 
     class Config:
         use_enum_values = True
@@ -240,10 +240,10 @@ class InteractionsConfig(ConfigBaseModel):
 
 
 class PluginsConfig(ConfigBaseModel):
-    enabled: list[str] = ["builtin.classwidgets.widgets"]
-    configs: dict[str, dict[str, JsonData]] = Field(default_factory=dict)
+    enabled: List[str] = ["builtin.classwidgets.widgets"]
+    configs: Dict[str, Dict[str, JsonData]] = Field(default_factory=dict)
     # Archives are downloaded while the app is running and applied on startup.
-    pending_operations: list[dict[str, JsonData]] = Field(default_factory=list)
+    pending_operations: List[Dict[str, JsonData]] = Field(default_factory=list)
     auto_check_plaza_updates: bool = True
     auto_install_plaza_updates: bool = False
 
@@ -261,15 +261,15 @@ class ScheduleConfig(ConfigBaseModel):
     preparation_time: int = 2  # min
     default_duration: ScheduleDefaultDurationConfig = Field(default_factory=ScheduleDefaultDurationConfig)  # 默认时长
     time_offset: int = 0  # 时差偏移
-    reschedule_day: dict[str, JsonData] = Field(default_factory=dict)  # 调整日程
-    class_swap: dict[str, JsonData] = Field(default_factory=dict)  # 临时换课记录
+    reschedule_day: Dict[str, JsonData] = Field(default_factory=dict)  # 调整日程
+    class_swap: Dict[str, JsonData] = Field(default_factory=dict)  # 临时换课记录
 
 
 class NetworkConfig(ConfigBaseModel):
     """
     网络配置
     """
-    mirrors: dict[str, str] = GITHUB_MIRRORS  # 镜像源
+    mirrors: Dict[str, str] = GITHUB_MIRRORS  # 镜像源
     current_mirror: str = "gh_proxy"  # 当前镜像源
     mirror_enabled: bool = True  # 是否启用网络功能
     releases_url: str = "https://classwidgets.rinlit.cn/2/releases.json"  # 版本更新地址
@@ -282,13 +282,13 @@ class NotificationsConfig(ConfigBaseModel):
     所有通知配置，包括全局设置和各提供者配置
     """
     enabled: bool = True  # 全局通知开关
-    default_sound: str | None = None  # 默认铃声
+    default_sound: Optional[str] = None  # 默认铃声
     volume: float = 0.7  # 通知音量 (0.0-1.0)
-    providers: dict[str, NotificationProviderConfig] = Field(default_factory=dict)
+    providers: Dict[str, NotificationProviderConfig] = Field(default_factory=dict)
     default_duration: int = 8000 # ms 默认通知时长
 
     # 按通知级别设置的默认音频文件（默认为空字符串）
-    level_sounds: dict[int, str] = Field(default_factory=lambda: {
+    level_sounds: Dict[int, str] = Field(default_factory=lambda: {
         0: "",     # INFO - 普通提示音
         1: "",     # ANNOUNCEMENT - 上下课提醒音
         2: "",     # WARNING - 警告音

@@ -129,14 +129,14 @@ jobs:
       - name: Set up Python & uv
         uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.12"
+          python-version: "3.8"
           enable-cache: true
           activate-environment: true
 
-      - name: Install PySide6 tools
+      - name: Install PySide2 tools
         shell: bash
         run: |
-          uv pip install "PySide6~=6.9.3"
+          uv pip install "PySide2>=5.15.2"
 
       - name: Update translation source files
         shell: bash
@@ -152,7 +152,7 @@ jobs:
           for ts_file in assets/locales/*.ts; do
             if [ -f "$ts_file" ]; then
               echo "[DEBUG] 更新 $(basename "$ts_file")"
-              pyside6-lupdate "${source_files[@]}" -ts "$ts_file"
+              pyside2-lupdate "${source_files[@]}" -ts "$ts_file"
             fi
           done
 
@@ -197,14 +197,14 @@ jobs:
       - name: Set up Python & uv
         uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.12"
+          python-version: "3.8"
           enable-cache: true
           activate-environment: true
 
-      - name: Install PySide6 tools
+      - name: Install PySide2 tools
         shell: bash
         run: |
-          uv pip install "PySide6~=6.9.3"
+          uv pip install "PySide2>=5.15.2"
 
       - name: Compile .qm files
         shell: bash
@@ -213,7 +213,7 @@ jobs:
             if [ -f "$ts_file" ]; then
               qm_file="${ts_file%.ts}.qm"
               echo "[DEBUG] 编译 $(basename "$ts_file") -> $(basename "$qm_file")"
-              pyside6-lrelease "$ts_file" -qm "$qm_file"
+              pyside2-lrelease "$ts_file" -qm "$qm_file"
             fi
           done
 

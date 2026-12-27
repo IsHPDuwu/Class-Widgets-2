@@ -1,4 +1,4 @@
-﻿"""Interruptible streaming of an HTTP response body.
+"""Interruptible streaming of an HTTP response body.
 
 ``requests``/``urllib3`` read from the socket through ``socket.makefile``, and
 on Windows closing the socket from another thread does not wake up a blocked
@@ -16,7 +16,7 @@ from __future__ import annotations
 import select
 import threading
 import time
-from collections.abc import Callable, Iterator
+from typing import Callable, Iterator
 from typing import TypeVar, cast
 
 import requests

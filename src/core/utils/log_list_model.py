@@ -1,4 +1,6 @@
-from PySide6.QtCore import QAbstractListModel, QModelIndex, Qt, QSortFilterProxyModel
+from __future__ import annotations
+
+from PySide2.QtCore import QAbstractListModel, QModelIndex, Qt, QSortFilterProxyModel
 
 
 class LogListModel(QAbstractListModel):

@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
 import "../../Components/tutorial" as TutorialComponents
 
 TutorialComponents.TutorialPage {
@@ -43,7 +43,11 @@ TutorialComponents.TutorialPage {
                 tickmarks: true
                 tickFrequency: 0.5
                 enabled: !Configs.isKeyLocked("preferences.scale_factor")
-                toolTip.text: Math.round(value * 100) + "%"
+                Binding {
+                    target: scaleSlider.toolTip
+                    property: "text"
+                    value: Math.round(scaleSlider.value * 100) + "%"
+                }
 
                 Timer {
                     id: scalePreviewTimer
@@ -85,7 +89,11 @@ TutorialComponents.TutorialPage {
                 stepSize: 0.05
                 tickmarks: true
                 tickFrequency: 0.2
-                toolTip.text: Math.round(value * 100) + "%"
+                Binding {
+                    target: opacitySlider.toolTip
+                    property: "text"
+                    value: Math.round(opacitySlider.value * 100) + "%"
+                }
                 enabled: !Configs.isKeyLocked("preferences.opacity")
                 onValueChanged: if (pressed) Configs.set("preferences.opacity", value)
                 Component.onCompleted: value = Configs.data.preferences.opacity || 1.0
@@ -106,7 +114,11 @@ TutorialComponents.TutorialPage {
                 stepSize: 1
                 tickmarks: true
                 tickFrequency: 10
-                toolTip.text: Math.round(value) + " px"
+                Binding {
+                    target: cornerRadiusSlider.toolTip
+                    property: "text"
+                    value: Math.round(cornerRadiusSlider.value) + " px"
+                }
                 enabled: !Configs.isKeyLocked("preferences.widget_corner_radius")
                 onValueChanged: if (pressed)
                                     Configs.set("preferences.widget_corner_radius", value)

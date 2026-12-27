@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import Qt5Compat.GraphicalEffects
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import QtGraphicalEffects 1.15
 import ClassWidgets.Theme 1.0 as WidgetTheme
 
 Item {
@@ -235,7 +235,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     // Layout.preferredWidth: 190
                     property date currentDateTime: new Date()
-                    text: Qt.locale().toString(currentDateTime, "MMMM d")
+                    text: currentDateTime.toLocaleDateString(Qt.locale(), "MMMM d")
 
                     Timer {
                         interval: 500

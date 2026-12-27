@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import Qt5Compat.GraphicalEffects
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import QtGraphicalEffects 1.15
 
 
 FluentPage {
@@ -52,7 +52,11 @@ FluentPage {
                 stepSize: 0.05
                 from: 0
                 to: 1
-                toolTip.text: (value * 100).toString() + "%"
+                Binding {
+                    target: notificationVolumeSlider.toolTip
+                    property: "text"
+                    value: Math.round(notificationVolumeSlider.value * 100) + "%"
+                }
                 onValueChanged: UtilsBackend.setGlobalVolume(value)
             }
 

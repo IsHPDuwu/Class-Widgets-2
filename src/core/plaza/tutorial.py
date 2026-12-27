@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import json
-from collections.abc import Callable
+from typing import Callable
 
 from loguru import logger
-from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
-from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
+from PySide2.QtCore import Property, QObject, QUrl, Signal, Slot
+from PySide2.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
 from .bridge import DEFAULT_PLAZA_URL
 

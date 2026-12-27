@@ -1,5 +1,5 @@
-import QtQuick
-import RinUI
+import QtQuick 2.15
+import RinUI 1.0
 import ClassWidgets.Theme 1.0 as BaseTheme
 
 
@@ -12,11 +12,11 @@ BaseTheme.BaseWidget {
     borderWidth: 1.5
 
     backgroundColor: Theme.isDark()
-        ? Qt.alpha("#2D2D2D", 0.8)
-        : Qt.alpha("#EFEFEF", 0.8)
+        ? Utils.alpha("#2D2D2D", 0.8)
+        : Utils.alpha("#EFEFEF", 0.8)
     borderColor: Theme.isDark()
-        ? Qt.alpha("#000000", 0.36)
-        : Qt.alpha("#000000", 0.14)
+        ? Utils.alpha("#000000", 0.36)
+        : Utils.alpha("#000000", 0.14)
 
     clip: true
     opacity: hovered ? 0.9 : 1

@@ -1,8 +1,11 @@
+from __future__ import annotations
+
+import shiboken2
 from loguru import logger
 from pathlib import Path
 from typing import Union
 
-from PySide6.QtCore import QCoreApplication, QObject, Property, Signal, Slot
+from PySide2.QtCore import QCoreApplication, QEvent, QObject, Property, QTimer, Signal, Slot
 
 from RinUI import RinUIWindow
 from src.core.storage.directories import CW_PATH, DEFAULT_THEME
@@ -10,11 +13,119 @@ from src.core.plaza import MarkdownRenderBridge, PlazaBridge, TutorialRecommenda
 from src.core.plugin.bridge import PluginBackendBridge
 
 
+_pending_releases = set()
+_layout_teardown_guard = None
+
+
+class _Qt515LayoutTeardownGuard(QObject):
+    """Intercept DeferredDelete on Qt Quick subtrees to prevent QTBUG-87336.
+
+    Handles both top-level window closes and dynamic QML teardowns (StackView
+    page replacements, Loader unloads, Repeater/ListView delegate destruction).
+    """
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if (
+            event.type() == QEvent.DeferredDelete
+            and watched is not None
+            and shiboken2.isValid(watched)
+            and (
+                watched.inherits("QQuickItem")
+                or watched.inherits("QQuickWindow")
+                or watched.inherits("QQuickPopup")
+            )
+        ):
+            _teardown_control_layouts(watched)
+        return False
+
+
+def _install_layout_teardown_guard() -> None:
+    global _layout_teardown_guard
+    app = QCoreApplication.instance()
+    if app is None:
+        return
+    if _layout_teardown_guard is not None and shiboken2.isValid(_layout_teardown_guard):
+        return
+    _layout_teardown_guard = _Qt515LayoutTeardownGuard(app)
+    app.installEventFilter(_layout_teardown_guard)
+
+
+def _teardown_control_layouts(root: QObject) -> None:
+    """Work around Qt 5.15.2 QTBUG-87336 during QQuickWindow teardown.
+
+    In Qt 5.15, when a QQuickPopup / QQuickDialog owns a QQuickLayout as its
+    direct contentItem, QQuickControl::~QQuickControl partially destroys its
+    private state before QObjectPrivate::deleteChildren deletes the layout; the
+    layout destructor then calls setImplicitSize() ->
+    QQuickControlPrivate::updateImplicitContentWidth() on the half-destructed
+    popupItem and segfaults. Detaching the contentItem via setProperty() while
+    the popup is still alive lets Qt cleanly unregister its item-change
+    listeners without disturbing Menu/MenuItem controls.
+    """
+    seen: set[int] = set()
+    controls: list[QObject] = []
+
+    def _walk(obj: QObject) -> None:
+        if obj is None or not shiboken2.isValid(obj):
+            return
+        try:
+            ptr = int(shiboken2.getCppPointer(obj)[0])
+        except (RuntimeError, TypeError, IndexError):
+            return
+        if ptr in seen:
+            return
+        seen.add(ptr)
+        for child in list(obj.children()):
+            _walk(child)
+        if hasattr(obj, "childItems"):
+            try:
+                for child in list(obj.childItems()):
+                    _walk(child)
+            except RuntimeError:
+                pass
+        if hasattr(obj, "contentItem") and callable(obj.contentItem):
+            try:
+                ci = obj.contentItem()
+                if isinstance(ci, QObject):
+                    _walk(ci)
+            except RuntimeError:
+                pass
+        for prop_name in ("contentItem", "popupItem", "header", "footer", "background", "currentItem"):
+            try:
+                sub = obj.property(prop_name)
+                if isinstance(sub, QObject):
+                    _walk(sub)
+            except RuntimeError:
+                pass
+        if obj.inherits("QQuickPopup") or (
+            obj.inherits("QQuickControl")
+            and not obj.inherits("QQuickMenuItem")
+            and not obj.inherits("QQuickItemDelegate")
+        ):
+            controls.append(obj)
+
+    _walk(root)
+    for ctrl in controls:
+        if not shiboken2.isValid(ctrl):
+            continue
+        try:
+            content_item = ctrl.property("contentItem")
+            if (
+                isinstance(content_item, QObject)
+                and shiboken2.isValid(content_item)
+                and content_item.inherits("QQuickLayout")
+            ):
+                ctrl.setProperty("contentItem", None)
+        except RuntimeError:
+            pass
+
+
 class ReleasableWindow(RinUIWindow):
     def __init__(self, central):
         # Auxiliary windows own their engine. Sharing the main engine couples
         # root-object creation and context lifetime across unrelated windows.
         super().__init__(shared_engine=False)
+        _install_layout_teardown_guard()
         self.central = central
         self.central.setup_qml_context(self)
         self.central.retranslate.connect(self.engine.retranslate)
@@ -61,27 +172,53 @@ class ReleasableWindow(RinUIWindow):
             self.win_event_manager.set_windows([])
 
         for handle in self._theme_window_handles:
-            while handle in self.theme_manager.windows:
-                self.theme_manager.windows.remove(handle)
+            self.theme_manager.remove_window(handle)
         self._theme_window_handles = ()
 
+        # Keep a strong reference to self (and self.engine) until Qt finishes
+        # tearing down root_window and the private QQmlApplicationEngine.
+        # Otherwise, dropping the last Python reference to a ReleasableWindow
+        # right after release() would synchronously C++-delete self.engine
+        # while root_window is still queued for deleteLater().
+        _pending_releases.add(self)
+
         root_window = getattr(self, "root_window", None)
-        if root_window:
+        cleanup_after_root = False
+        if root_window and shiboken2.isValid(root_window):
             root_window.hide()
             root_window.releaseResources()
+            _teardown_control_layouts(root_window)
+            try:
+                root_window.destroyed.connect(self._schedule_engine_cleanup)
+                cleanup_after_root = True
+            except (RuntimeError, TypeError):
+                cleanup_after_root = False
             root_window.deleteLater()
-            self.root_window = None
+        self.root_window = None
         self.windows = []
 
         logger.info("ReleasableWindow released")
-        self._cleanup_engine()
+        if not cleanup_after_root:
+            self._schedule_engine_cleanup()
+
+    def _schedule_engine_cleanup(self, _obj=None):
+        QTimer.singleShot(0, self._cleanup_engine)
 
     def _cleanup_engine(self):
-        # deleteLater() defers destruction; clearing cache early can crash
-        # while QML/plugin objects still use it. Keep owner/context alive until
-        # engine teardown cleans its cache.
-        self.engine.destroyed.connect(lambda _obj=None, owner=self: None)
-        self.engine.deleteLater()
+        # Defer engine teardown until after root_window has been destroyed so
+        # QQuickWindow/TableView children never reference a freed QQmlEngine.
+        engine = getattr(self, "engine", None)
+        if engine is not None and shiboken2.isValid(engine):
+            try:
+                engine.destroyed.connect(self._finalize_release)
+                engine.deleteLater()
+                return
+            except RuntimeError:
+                pass
+        self._finalize_release()
+
+    def _finalize_release(self, _obj=None):
+        _pending_releases.discard(self)
 
 
 class Settings(ReleasableWindow, QObject):
@@ -91,7 +228,7 @@ class Settings(ReleasableWindow, QObject):
         super().__init__(parent)
         self.bridge = PluginBackendBridge()
 
-        self.engine.addImportPath(DEFAULT_THEME)
+        self.engine.addImportPath(str(DEFAULT_THEME))
         self.engine.rootContext().setContextProperty(
             "UtilsBackend", self.central.utils_backend
         )
@@ -220,7 +357,8 @@ class ThemeLoadErrorDialog(ReleasableWindow, QObject):
         self._show_when_ready = False
         self.engine.rootContext().setContextProperty("ThemeLoadErrorDialog", self)
         self.engine.objectCreated.connect(self._on_object_created)
-        self.engine.warnings.connect(self._on_qml_warnings)
+        # Note: Do not connect QQmlEngine.warnings directly in PySide2 5.15,
+        # as Shiboken2 can deadlock on QList<QQmlError> emission during engine.load().
         self.load(
             CW_PATH
             / "Components"

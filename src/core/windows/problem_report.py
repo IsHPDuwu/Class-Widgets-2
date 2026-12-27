@@ -3,9 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QCoreApplication, QObject, Property, Signal, Slot
-from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QFileDialog
+from PySide2.QtCore import QCoreApplication, QObject, Property, Signal, Slot
+from PySide2.QtGui import QGuiApplication
+from PySide2.QtWidgets import QFileDialog
 from loguru import logger
 
 from src.core.crash.report import CrashReport

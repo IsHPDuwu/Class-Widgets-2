@@ -1,5 +1,5 @@
-import QtQuick
-import RinUI
+import QtQuick 2.15
+import RinUI 1.0
 
 // 安全模式提示条：常驻、不自动消失。
 // 默认文案刻意只有一句——托盘面板那种"瞥一眼"的地方，写长了没人看；

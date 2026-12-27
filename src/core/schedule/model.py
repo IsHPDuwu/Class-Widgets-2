@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import json
 from pydantic import BaseModel, field_validator
-from typing import Optional
+from typing import List, Optional, Union
 from enum import Enum
 
 from src import __SCHEDULE_SCHEMA_VERSION__
@@ -20,7 +22,7 @@ class WeekType(str, Enum):
     EVEN = "even"
 
 
-WeekRule = WeekType | list[int] | int
+WeekRule = Union[WeekType, List[int], int]
 
 
 def _week_list(values) -> list[int]:
@@ -191,8 +193,8 @@ class Entry(BaseModel):
 
 class Timeline(BaseModel):
     id: str
-    entries: list[Entry]
-    dayOfWeek: Optional[list[int]] = None  # 1~7
+    entries: List[Entry]
+    dayOfWeek: Optional[List[int]] = None  # 1~7
     weeks: Optional[WeekRule] = None  # all/odd/even, cycle number, or absolute weeks
     date: Optional[str] = None
 
@@ -212,7 +214,7 @@ class MetaInfo(BaseModel):
 class Timetable(BaseModel):  # 覆盖Entry信息以方便设置课表
     id: str
     entryId: str
-    dayOfWeek: Optional[list[int]] = None  # 1~7
+    dayOfWeek: Optional[List[int]] = None  # 1~7
     weeks: Optional[WeekRule] = None  # all/odd/even, cycle number, or absolute weeks
     subjectId: Optional[str] = None
     title: Optional[str] = None
@@ -227,6 +229,6 @@ class Timetable(BaseModel):  # 覆盖Entry信息以方便设置课表
 
 class ScheduleData(BaseModel):
     meta: MetaInfo
-    subjects: list[Subject] = []
-    days: list[Timeline] = []
-    overrides: list[Timetable] = []
+    subjects: List[Subject] = []
+    days: List[Timeline] = []
+    overrides: List[Timetable] = []

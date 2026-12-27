@@ -4,8 +4,8 @@ import hashlib
 import sys
 from typing import TYPE_CHECKING
 
-from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QApplication
+from PySide2.QtGui import QIcon
+from PySide2.QtWidgets import QApplication
 from loguru import logger
 
 from src.bootstrap import get_dev_launch_options

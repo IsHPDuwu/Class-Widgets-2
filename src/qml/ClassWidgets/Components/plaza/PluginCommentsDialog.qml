@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Layouts
-import QtQuick.Controls
-import RinUI
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Layouts 1.15
+import QtQuick.Controls 2.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 
 // 查看全部评论对话框（与网页端「评分和评价」弹窗样式一致）
 Dialog {

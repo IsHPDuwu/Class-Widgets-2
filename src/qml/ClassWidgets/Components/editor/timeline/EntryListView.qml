@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 
 ColumnLayout {
     id: root
@@ -221,8 +221,12 @@ ColumnLayout {
             to: 3
             stepSize: 0.25
             value: 1
-            toolTip.visible: false
-            toolTip.text: (zoomSlider.value * 100).toFixed() + "%"
+            Component.onCompleted: zoomSlider.toolTip.visible = false
+            Binding {
+                target: zoomSlider.toolTip
+                property: "text"
+                value: (zoomSlider.value * 100).toFixed() + "%"
+            }
 
             property real prevValue: 1
 

@@ -1,6 +1,6 @@
 import platform
-from PySide6.QtCore import QObject, Signal, Slot, Property
-from PySide6.QtWidgets import QApplication
+from PySide2.QtCore import QObject, Signal, Slot, Property
+from PySide2.QtWidgets import QApplication
 from loguru import logger
 from src import __version__
 from src.core.storage.directories import INSTALL_PATH, TEMP_PATH
@@ -13,9 +13,9 @@ from .workers import CheckUpdateWorker, DownloadWorker, InstallWorker
 class UpdaterBridge(QObject):
     # --- QML 信号 ---
     statusChanged = Signal(str)
-    progressChanged = Signal(float, float)
+    progressChanged = Signal(float, float, arguments=["progress", "speed"])
     errorDetailsChanged = Signal(str)
-    updateAvailable = Signal(str, str)
+    updateAvailable = Signal(str, str, arguments=["version", "url"])
     installReady = Signal(str)
     errorOccurred = Signal(str)
 

@@ -6,7 +6,7 @@ import traceback
 from types import TracebackType
 from typing import Callable, Optional
 
-from PySide6.QtCore import QObject, Signal
+from PySide2.QtCore import QObject, Signal
 from loguru import logger
 
 from src.core.crash.report import CrashReport, build_crash_report

@@ -1,7 +1,7 @@
 import QtQuick 2.15
-import QtQuick.Controls.Basic 2.15
-import QtQuick.Shapes as Shapes
-import RinUI
+import QtQuick.Controls 2.15
+import QtQuick.Shapes 1.15 as Shapes
+import RinUI 1.0
 
 ProgressBar {
     id: root
@@ -15,10 +15,10 @@ ProgressBar {
         anchors.fill: parent
         radius: root.radius
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha("#bcbcbc", 0.90) }
-            GradientStop { position: 0.15; color: Qt.alpha("#d5d5d5", 0.90) }
-            GradientStop { position: 0.85; color: Qt.alpha("#d5d5d5", 0.90) }
-            GradientStop { position: 1.0; color: Qt.alpha("#bcbcbc", 0.90) }
+            GradientStop { position: 0.0; color: Utils.alpha("#bcbcbc", 0.90) }
+            GradientStop { position: 0.15; color: Utils.alpha("#d5d5d5", 0.90) }
+            GradientStop { position: 0.85; color: Utils.alpha("#d5d5d5", 0.90) }
+            GradientStop { position: 1.0; color: Utils.alpha("#bcbcbc", 0.90) }
         }
         border.width: 1
         border.color: "#b2b2b2"
@@ -26,7 +26,7 @@ ProgressBar {
             anchors.fill: parent
             anchors.margins: 1
             radius: Math.max(0, root.radius - 1)
-            color: Qt.alpha("#000000", 0.10)
+            color: Utils.alpha("#000000", 0.10)
         }
     }
 
@@ -52,13 +52,13 @@ ProgressBar {
             opacity: Configs.data.preferences.opacity * 0.76
             gradient: Shapes.RadialGradient {
                 centerX: width * 0.5; centerY: 0; focalX: centerX; focalY: centerY; focalRadius: Math.max(width, height) * 0.5
-                GradientStop { position: 0.00; color: Qt.alpha("#ffffff", 0.517) }
-                GradientStop { position: 0.44712; color: Qt.alpha("#ffffff", 0.405) }
-                GradientStop { position: 0.47115; color: Qt.alpha("#ffffff", 0.170) }
-                GradientStop { position: 0.59135; color: Qt.alpha("#ffffff", 0.0) }
-                GradientStop { position: 0.826; color: Qt.alpha("#ffffff", 0.0) }
-                GradientStop { position: 0.93269; color: Qt.alpha("#ffffff", 0.244) }
-                GradientStop { position: 1.00; color: Qt.alpha("#ffffff", 0.473) }
+                GradientStop { position: 0.00; color: Utils.alpha("#ffffff", 0.517) }
+                GradientStop { position: 0.44712; color: Utils.alpha("#ffffff", 0.405) }
+                GradientStop { position: 0.47115; color: Utils.alpha("#ffffff", 0.170) }
+                GradientStop { position: 0.59135; color: Utils.alpha("#ffffff", 0.0) }
+                GradientStop { position: 0.826; color: Utils.alpha("#ffffff", 0.0) }
+                GradientStop { position: 0.93269; color: Utils.alpha("#ffffff", 0.244) }
+                GradientStop { position: 1.00; color: Utils.alpha("#ffffff", 0.473) }
             }
         }
     }

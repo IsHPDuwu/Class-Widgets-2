@@ -1,9 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import QtQuick.Effects
-import Qt5Compat.GraphicalEffects  // 图形库
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import QtGraphicalEffects 1.15  // 图形库
+import RinUI 1.0
 
 Item {
     id: root
@@ -18,7 +17,7 @@ Item {
     property Gradient backgroundGradient: Gradient {
         id: lightGradient
         GradientStop { position: 0.0; color: "#72BBCF" }
-        GradientStop { position: 0.8; color: Qt.alpha("#F4F8F9", 0.5) }
+        GradientStop { position: 0.8; color: Utils.alpha("#F4F8F9", 0.5) }
     }
     property color accentColor: "#25a7ae"
 
@@ -26,14 +25,14 @@ Item {
     // Gradient {
     //     id: lightGradient
     //     GradientStop { position: 0.0; color: "#72BBCF" }
-    //     GradientStop { position: 0.8; color: Qt.alpha("#72BBCF", 0) }
+    //     GradientStop { position: 0.8; color: Utils.alpha("#72BBCF", 0) }
     // }
 
     // 2. 定义暗色主题渐变
     // Gradient {
     //     id: darkGradient
-    //     GradientStop { position: 0.0; color: Qt.alpha("#010A19", 0) }
-    //     GradientStop { position: 1; color: Qt.alpha("#183672", 0.5) }
+    //     GradientStop { position: 0.0; color: Utils.alpha("#010A19", 0) }
+    //     GradientStop { position: 1; color: Utils.alpha("#183672", 0.5) }
     // }
 
     Rectangle {

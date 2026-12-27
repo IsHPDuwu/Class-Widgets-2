@@ -1,6 +1,6 @@
-import QtQuick
-import QtQuick.Controls
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import RinUI 1.0
 import "../ColorPalette.js" as ColorPalette
 
 /*
@@ -75,11 +75,11 @@ Item {
     // as clearly selected instead of just a slightly heavier tint.
     readonly property real highlightAlpha: 1.0
 
-    readonly property color cardSurfaceColor: Qt.alpha(
+    readonly property color cardSurfaceColor: Utils.alpha(
         ColorPalette.atLuminance(cardColor, surfaceLuminance),
         surfaceAlpha
     )
-    readonly property color cardHighlightColor: Qt.alpha(
+    readonly property color cardHighlightColor: Utils.alpha(
         ColorPalette.atLuminance(cardColor, highlightLuminance),
         highlightAlpha
     )
@@ -223,10 +223,7 @@ Item {
             )
             : parent.height
         visible: root.isGroupLead || (!root.hasJoinAbove && !root.hasJoinBelow)
-        topLeftRadius: root.cornerRadius
-        topRightRadius: root.cornerRadius
-        bottomLeftRadius: root.cornerRadius
-        bottomRightRadius: root.cornerRadius
+        radius: root.cornerRadius
         color: root.cardSurfaceColor
     }
 
@@ -235,7 +232,7 @@ Item {
     // same base, so selecting a card reads as a clear, solid highlight. Each
     // segment supplies its own corners so the overlay still follows the
     // rounded silhouette of the whole run.
-    Rectangle {
+    RoundedRectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top

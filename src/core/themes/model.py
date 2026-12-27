@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from typing import NotRequired, Optional, TypedDict
+from typing import Any, Dict, List, Optional, TypedDict, Union
 
-from PySide6.QtCore import QUrl
+from PySide2.QtCore import QUrl
+from typing_extensions import NotRequired
 
 
-type JsonScalar = Optional[str | int | float | bool]
-type JsonData = JsonScalar | dict[str, "JsonData"] | list["JsonData"]
+JsonScalar = Optional[Union[str, int, float, bool]]
+JsonData = Union[JsonScalar, Dict[str, Any], List[Any]]
 
 
 class ThemeMeta(TypedDict, total=False):
@@ -16,7 +17,7 @@ class ThemeMeta(TypedDict, total=False):
     version: str
     api_version: str
     author: str
-    preview: Optional[QUrl | str]
+    preview: Optional[Union[QUrl, str]]
     _type: str
     _path: str
     _compatible: bool
@@ -27,11 +28,11 @@ class ThemeConflict(TypedDict):
     name: str
     version: str
     existing_version: str
-    meta: dict[str, JsonData]
+    meta: Dict[str, JsonData]
     zip_path: NotRequired[str]
 
 
 class ThemeImportResult(TypedDict):
-    new_themes: list[str]
-    updated_themes: list[str]
-    all_imported: list[str]
+    new_themes: List[str]
+    updated_themes: List[str]
+    all_imported: List[str]

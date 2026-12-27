@@ -3,9 +3,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Optional
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal, Slot, Property, QTimer, QThread, QUrl
-from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QFileDialog
+from PySide2.QtCore import QObject, Signal, Slot, Property, QTimer, QThread, QUrl
+from PySide2.QtGui import QDesktopServices
+from PySide2.QtWidgets import QFileDialog
 from loguru import logger
 
 from src.core.themes.loader import ThemeLoader, APP_API_VERSION
@@ -45,7 +45,7 @@ class ThemeManager(QObject):
         # app_central.retranslate.connect(self._on_retranslate)
         # self.scan()
 
-    @Slot(result=list)
+    @Slot(result="QVariantList")
     def load(self) -> list[ThemeMeta]:
         self.scan()
         return self._themes
@@ -69,7 +69,7 @@ class ThemeManager(QObject):
                 return theme.get("_path", "")
         return ""
 
-    @Slot(str, result=dict)
+    @Slot(str, result="QVariantMap")
     def getThemeById(self, theme_id: str) -> ThemeMeta:
         for theme in self._themes:
             if theme["id"] == theme_id:

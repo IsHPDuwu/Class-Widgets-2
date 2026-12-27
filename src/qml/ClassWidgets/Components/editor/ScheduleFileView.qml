@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import Qt.labs.qmlmodels
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import Qt.labs.qmlmodels 1.0
+import RinUI 1.0
 
 // 课程表文件视图：网格 / 表格两种呈现方式 + 右键菜单。
 Item {
@@ -178,7 +178,7 @@ Item {
         }
         scheduleModel.rows = rows
     }
-    onSchedulesChanged: { rebuildModel(); tableView.forceLayout() }
+    onSchedulesChanged: { rebuildModel(); scheduleTableView.forceLayout() }
     Component.onCompleted: rebuildModel()
 
     // 勾选列宽度。必须始终大于 0：
@@ -194,13 +194,14 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        syncView: tableView
+        syncView: visible ? scheduleTableView : null
         // 勾选列为空表头
         model: ["", qsTr("Name"), qsTr("Last edited")]
+        Component.onDestruction: syncView = null
     }
 
     TableView {
-        id: tableView
+        id: scheduleTableView
         visible: view.viewMode === 1
         anchors.left: parent.left
         anchors.right: parent.right
@@ -217,7 +218,7 @@ Item {
         columnWidthProvider: function(column) {
             // 勾选列恒定占位（见 selectionColumnWidth 的说明），其余宽度按比例分配。
             const checkboxWidth = view.selectionColumnWidth
-            const rest = Math.max(0, tableView.width - 1 - checkboxWidth)
+            const rest = Math.max(0, scheduleTableView.width - 1 - checkboxWidth)
             const nameWidth = Math.floor(rest * 0.50)
             const editedWidth = Math.max(0, rest - nameWidth)
             if (column === 0)
@@ -235,9 +236,10 @@ Item {
 
         delegate: TableViewDelegate {
             id: cell
+            tableView: scheduleTableView
             // 每行对应的课程表名，供选中判断与勾选框复用。
-            readonly property string rowName: view.nameAt(cell.row)
-            readonly property bool isSelectionColumn: cell.column === 0
+            readonly property string rowName: view.nameAt(cell._row)
+            readonly property bool isSelectionColumn: cell._col === 0
 
             highlighted: view.isSelected(rowName)
                 || (!view.selectionMode && rowName === view.currentName)
@@ -263,7 +265,7 @@ Item {
             TapHandler {
                 acceptedButtons: Qt.LeftButton
                 onTapped: {
-                    const name = view.nameAt(cell.row)
+                    const name = view.nameAt(cell._row)
                     if (!name)
                         return
                     if (view.selectionMode)
@@ -275,11 +277,11 @@ Item {
             TapHandler {
                 acceptedButtons: Qt.RightButton
                 onTapped: {
-                    const name = view.nameAt(cell.row)
+                    const name = view.nameAt(cell._row)
                     if (!name)
                         return
-                    const point = cell.mapToItem(view, point.position.x, point.position.y)
-                    view.openContextMenu(name, point.x, point.y)
+                    const mapped = cell.mapToItem(view, eventPoint.position.x, eventPoint.position.y)
+                    view.openContextMenu(name, mapped.x, mapped.y)
                 }
             }
         }
@@ -347,7 +349,6 @@ Item {
         }
         MenuSeparator {}
         Menu {
-            icon.name: "ic_fluent_share_20_regular"
             title: qsTr("Export")
             position: Position.Right
             MenuItem {

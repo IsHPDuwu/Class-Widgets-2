@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Layouts
-import RinUI
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 
 // 插件评级信息：平均分支柱 + 星级分布 + 最近评论（与网页端「评分和评价」样式一致）
 ColumnLayout {

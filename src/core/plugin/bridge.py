@@ -1,5 +1,7 @@
-from PySide6.QtCore import QObject, Slot
-from PySide6.QtQml import QQmlEngine
+from __future__ import annotations
+
+from PySide2.QtCore import QObject, Slot
+from PySide2.QtQml import QQmlEngine
 from loguru import logger
 
 

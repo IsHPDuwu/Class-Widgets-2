@@ -1,9 +1,9 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
-import ClassWidgets.Components
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import QtGraphicalEffects 1.15
+import ClassWidgets.Components 1.0
+import RinUI 1.0
 
 Card {
     id: root
@@ -55,7 +55,7 @@ Card {
     background: Frame {
         radius: root.radius
         // color: root.down ? Colors.proxy.controlPressedColor
-        //      : root.hovered ? Qt.alpha(Colors.proxy.controlFillColor, 0.6)
+        //      : root.hovered ? Utils.alpha(Colors.proxy.controlFillColor, 0.6)
         //      : Colors.proxy.controlFillColor
         // border.width: 1
         border.color: root.selected ? root.installed && !root.busy ? Colors.proxy.subtleSecondaryColor : Colors.proxy.primaryColor
@@ -157,7 +157,7 @@ Card {
                 //     Layout.preferredHeight: 20
                 //     Layout.preferredWidth: officialText.implicitWidth + 14
                 //     radius: 5
-                //     color: Qt.alpha(Colors.proxy.primaryColor, 0.14)
+                //     color: Utils.alpha(Colors.proxy.primaryColor, 0.14)
                 //
                 //     Text {
                 //         id: officialText

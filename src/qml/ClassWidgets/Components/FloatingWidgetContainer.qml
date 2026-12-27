@@ -1,5 +1,5 @@
-import QtQuick
-import ClassWidgets.Easing
+import QtQuick 2.15
+import ClassWidgets.Easing 1.0
 
 Item {
     id: root
@@ -38,6 +38,9 @@ Item {
 
     signal clicked()
     signal geometryChanged()
+    signal maskGeometryChanged()
+
+    onGeometryChanged: maskGeometryChanged()
 
     onXChanged: {
         positionX = x
@@ -219,14 +222,25 @@ Item {
     }
 
     // Integrates velocity and a spring force outside the usable screen area.
-    FrameAnimation {
+    Timer {
         id: physicsAnimation
+        interval: 16
+        repeat: true
         running: false
+        property double _lastTick: 0
+
+        onRunningChanged: {
+            if (running)
+                _lastTick = Date.now()
+        }
 
         onTriggered: {
-            // Use the actual render-frame duration so the motion stays smooth
+            // Use the actual frame interval so the motion stays smooth
             // when the desktop event loop is briefly busy.
-            var dt = Math.min(frameTime, 0.05)
+            var now = Date.now()
+            var frameTime = _lastTick > 0 ? (now - _lastTick) / 1000.0 : 0.016
+            _lastTick = now
+            var dt = Math.min(Math.max(frameTime, 0.001), 0.05)
             var minX = root.edgeMargin
             var minY = root.edgeMargin
             var maxX = Math.max(minX, root.screenWidth - root.width - root.edgeMargin)

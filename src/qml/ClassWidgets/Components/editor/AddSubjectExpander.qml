@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
 
 // Quick-fill panel, toggled by the "Quick Fill" button in the bottom bar.
 // It is not a Popup/Flyout, so clicking outside does not dismiss it; the
@@ -347,12 +347,23 @@ Item {
     }
 
     // Mirrors FloatingWidgetContainer's velocity + spring motion.
-    FrameAnimation {
+    Timer {
         id: physicsAnimation
+        interval: 16
+        repeat: true
         running: false
+        property double _lastTick: 0
+
+        onRunningChanged: {
+            if (running)
+                _lastTick = Date.now()
+        }
 
         onTriggered: {
-            const dt = Math.min(frameTime, 0.05)
+            const now = Date.now()
+            const frameTime = _lastTick > 0 ? (now - _lastTick) / 1000.0 : 0.016
+            _lastTick = now
+            const dt = Math.min(Math.max(frameTime, 0.001), 0.05)
             const bounds = root._bounds()
             let forceX = 0
             let forceY = 0

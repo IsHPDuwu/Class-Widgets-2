@@ -1,10 +1,10 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
-import QtQuick.Layouts 2.15
-import Qt5Compat.GraphicalEffects
-import QtQuick.Shapes
-import RinUI
-import ClassWidgets.Components
+import QtQuick.Layouts 1.15
+import QtGraphicalEffects 1.15
+import QtQuick.Shapes 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 
 ColumnLayout {
     id: root
@@ -99,7 +99,8 @@ ColumnLayout {
 
         slides = result
         root.currentIndex = 0
-        pageIndicator.currentIndex = root.currentIndex
+        if (pageIndicator)
+            pageIndicator.currentIndex = root.currentIndex
     }
 
     // ── 幻灯片页面 ──
@@ -117,7 +118,7 @@ ColumnLayout {
                 return
             }
 
-            if (pageIndicator.currentIndex !== currentIndex)
+            if (pageIndicator && pageIndicator.currentIndex !== currentIndex)
                 pageIndicator.currentIndex = currentIndex
 
             if (root.autoplayEnabled && root.slides.length > 1)

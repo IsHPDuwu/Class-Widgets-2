@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Dict, List, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -30,27 +30,27 @@ class ClassIslandTimeLayoutItem(_ClassIslandModel):
     IsHideDefault: bool = False
     DefaultClassId: Optional[str] = None
     BreakName: str = ""
-    ActionSet: Optional[dict[str, Any]] = None
+    ActionSet: Optional[Dict[str, Any]] = None
 
 
 class ClassIslandTimeLayout(_ClassIslandModel):
     IsOverlay: bool = False
     OverlaySourceId: Optional[str] = None
     Name: str = ""
-    Layouts: list[ClassIslandTimeLayoutItem] = Field(default_factory=list)
+    Layouts: List[ClassIslandTimeLayoutItem] = Field(default_factory=list)
 
 
 class ClassIslandTimeRule(_ClassIslandModel):
-    Type: int | str = 0
+    Type: Union[int, str] = 0
     WeekDay: int = 0
     WeekCountDiv: int = 0
     WeekCountDivTotal: int = 2
     RestrictsEnableRange: bool = False
     RangeStart: Optional[str] = None
     RangeEnd: Optional[str] = None
-    ExcludedDates: list[str] = Field(default_factory=list)
-    AdditionalDates: list[str] = Field(default_factory=list)
-    EnableDates: list[str] = Field(default_factory=list)
+    ExcludedDates: List[str] = Field(default_factory=list)
+    AdditionalDates: List[str] = Field(default_factory=list)
+    EnableDates: List[str] = Field(default_factory=list)
     LoopCycleDays: int = 3
     LoopOffsetDays: int = 0
 
@@ -65,7 +65,7 @@ class ClassIslandClassInfo(_ClassIslandModel):
 class ClassIslandClassPlan(_ClassIslandModel):
     TimeLayoutId: str = ""
     TimeRule: Optional[ClassIslandTimeRule] = None
-    Classes: list[ClassIslandClassInfo] = Field(default_factory=list)
+    Classes: List[ClassIslandClassInfo] = Field(default_factory=list)
     Name: str = ""
     IsEnabled: bool = True
     IsOverlay: bool = False
@@ -90,10 +90,10 @@ class ClassIslandClassPlanGroup(_ClassIslandModel):
 
 class ClassIslandProfile(_ClassIslandModel):
     Name: str = ""
-    TimeLayouts: dict[str, ClassIslandTimeLayout] = Field(default_factory=dict)
-    ClassPlans: dict[str, ClassIslandClassPlan] = Field(default_factory=dict)
-    Subjects: dict[str, ClassIslandSubject] = Field(default_factory=dict)
-    ClassPlanGroups: dict[str, ClassIslandClassPlanGroup] = Field(default_factory=dict)
+    TimeLayouts: Dict[str, ClassIslandTimeLayout] = Field(default_factory=dict)
+    ClassPlans: Dict[str, ClassIslandClassPlan] = Field(default_factory=dict)
+    Subjects: Dict[str, ClassIslandSubject] = Field(default_factory=dict)
+    ClassPlanGroups: Dict[str, ClassIslandClassPlanGroup] = Field(default_factory=dict)
     SelectedClassPlanGroupId: Optional[str] = None
     TempClassPlanGroupId: Optional[str] = None
     IsTempClassPlanGroupEnabled: bool = False

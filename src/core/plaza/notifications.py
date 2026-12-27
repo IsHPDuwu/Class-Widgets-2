@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from PySide6.QtCore import QCoreApplication, QObject
+from PySide2.QtCore import QCoreApplication, QObject
 
 from src.core.notification import NotificationData, NotificationLevel, NotificationProvider, NotificationProviderConfig
 

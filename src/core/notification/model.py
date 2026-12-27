@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 from enum import IntEnum
 from pathlib import Path
-from typing import TypedDict, Optional
+from typing import Optional, TypedDict, Union
 from pydantic import BaseModel
 
 
@@ -16,7 +18,7 @@ class NotificationData(BaseModel):
     level: int                # 实际由前端映射样式
     title: str
     message: Optional[str] = None
-    icon: Optional[str | Path] = None  # 图标，支持字体图标名称或图片URI
+    icon: Optional[Union[str, Path]] = None  # 图标，支持字体图标名称或图片URI
 
     # 行为 & 展示
     duration: int = 4000      # ms，0 = 常驻
@@ -31,7 +33,7 @@ class NotificationPayload(TypedDict):
     level: int
     title: str
     message: Optional[str]
-    icon: Optional[str | Path]
+    icon: Optional[Union[str, Path]]
     duration: int
     closable: bool
     silent: bool

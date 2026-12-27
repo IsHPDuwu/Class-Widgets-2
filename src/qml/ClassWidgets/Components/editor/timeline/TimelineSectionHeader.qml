@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
 
 RowLayout {
     id: root
@@ -56,7 +56,6 @@ RowLayout {
     ComboBox {
         visible: root.filterModel1.length > 0
         Layout.preferredHeight: 32
-        implicitContentWidthPolicy: ComboBox.WidestText
         model: root.filterModel1
         currentIndex: root.filterIndex1
         onActivated: root.filterActivated1(currentIndex, currentText)
@@ -65,7 +64,6 @@ RowLayout {
     ComboBox {
         visible: root.filterModel2.length > 0
         Layout.preferredHeight: 32
-        implicitContentWidthPolicy: ComboBox.WidestText
         model: root.filterModel2
         currentIndex: root.filterIndex2
         onActivated: root.filterActivated2(currentIndex, currentText)

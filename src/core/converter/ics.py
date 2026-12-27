@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from math import lcm
+from math import gcd
 from pathlib import Path
 from typing import Any
 
@@ -435,7 +435,11 @@ def _read(path: str | Path, start_date: date | str) -> ScheduleData:
 
     max_week_cycle = 1
     for spec in infinite_specs:
-        max_week_cycle = lcm(max_week_cycle, spec.interval)
+        max_week_cycle = (
+            abs(max_week_cycle * spec.interval) // gcd(max_week_cycle, spec.interval)
+            if max_week_cycle and spec.interval
+            else 0
+        )
 
     subjects: dict[tuple[str, str], str] = {}
     subject_list: list[Subject] = []

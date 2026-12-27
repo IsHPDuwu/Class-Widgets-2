@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import RinUI
-import ClassWidgets.Easing
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import RinUI 1.0
+import ClassWidgets.Easing 1.0
 
 Item {
     id: widgetContainer
@@ -432,10 +432,7 @@ Item {
 
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: (point, button) => {
-            if (button === Qt.RightButton)
-                widgetMenu.open()
-        }
+        onTapped: widgetMenu.open()
     }
 
     // ---- 编辑模式摇晃 ----

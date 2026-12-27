@@ -1,8 +1,8 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import QtQuick.Effects
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
 
 Text {
     id: text
@@ -21,14 +21,15 @@ Text {
     )
 
     font.family: baseFont.family
-    font.weight: Configs.data.preferences.font_weight || 600
+    font.weight: AppCentral.cssFontWeightToQt(Configs.data.preferences.font_weight || 600)
     font.pixelSize: px
-    layer.enabled: true
-    layer.effect: MultiEffect {
-        shadowEnabled: true
-        shadowHorizontalOffset: 0
-        shadowVerticalOffset: 3
-        shadowBlur: 0.32
-        shadowColor: Qt.alpha("black", 0.25)
+    layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
+    layer.effect: DropShadow {
+        horizontalOffset: 0
+        verticalOffset: 3
+        radius: 8
+        samples: 17
+        color: Utils.alpha("black", 0.25)
+        transparentBorder: true
     }
 }

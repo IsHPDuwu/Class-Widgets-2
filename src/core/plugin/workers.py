@@ -5,7 +5,7 @@ import threading
 import uuid
 from pathlib import Path
 
-from PySide6.QtCore import QThread, Signal
+from PySide2.QtCore import QThread, Signal
 from packaging.version import InvalidVersion, Version
 
 from src.core.plaza.client import PlazaClient
@@ -23,7 +23,7 @@ from src.core.storage.directories import TEMP_PATH
 class PluginDownloadWorker(QThread):
     """Download one local URL in a worker thread."""
 
-    progress = Signal(float, float, int, int)
+    progress = Signal(float, float, int, int, arguments=["percent", "speed", "downloaded", "total"])
     completed = Signal(str)
     failed = Signal(str)
     cancelled = Signal()
@@ -54,9 +54,9 @@ class PluginDownloadWorker(QThread):
 class PlazaDownloadWorker(QThread):
     """Resolve a plaza release and download it without touching Qt state."""
 
-    progress = Signal(float, float, int, int)
+    progress = Signal(float, float, int, int, arguments=["percent", "speed", "downloaded", "total"])
     pluginResolved = Signal(object)
-    completed = Signal(str, object)
+    completed = Signal(str, object, arguments=["archivePath", "release"])
     failed = Signal(str)
     cancelled = Signal()
     paused = Signal()

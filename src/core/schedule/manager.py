@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import shutil
 from datetime import datetime
@@ -5,9 +7,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from loguru import logger
-from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
-from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QApplication, QFileDialog
+from PySide2.QtCore import Property, QObject, QUrl, Signal, Slot
+from PySide2.QtGui import QDesktopServices
+from PySide2.QtWidgets import QApplication, QFileDialog
 
 from src.core.converter.converter import convert
 from src.core.converter.slots import ScheduleIO
@@ -145,7 +147,7 @@ class ScheduleManager(QObject):
         return self.current_schedule_name or ""
 
     #slots
-    @Slot(result=list)
+    @Slot(result="QVariantList")
     def schedules(self) -> list[dict]:
         """列出当前目录下所有课程表文件，返回dict"""
         files = []
@@ -159,7 +161,7 @@ class ScheduleManager(QObject):
         files.sort(key=lambda item: item["name"].casefold())
         return files
 
-    @Slot(result=list)
+    @Slot(result="QVariantList")
     def allSchedulesSubjects(self) -> list[dict]:
         """列出每张课表及其课程，供“永不自动隐藏的课程”选择器使用。
 

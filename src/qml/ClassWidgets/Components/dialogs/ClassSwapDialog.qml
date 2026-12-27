@@ -1,9 +1,9 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import ClassWidgets.Components
-import QtQuick.Window as QQW
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
+import QtQuick.Window 2.15 as QQW
 import "../editor/ColorPalette.js" as ColorPalette
 
 // 换课窗口 / Class Swap
@@ -44,8 +44,8 @@ QQW.Window {
 
     Component.onCompleted: {
         // 首次显示时居中，之后用户可以自由拖动。
-        classSwapWindow.x = Math.round((Screen.width - classSwapWindow.width) / 2) + Screen.virtualX
-        classSwapWindow.y = Math.round((Screen.height - classSwapWindow.height) / 2) + Screen.virtualY
+        classSwapWindow.x = Math.round((QQW.Screen.width - classSwapWindow.width) / 2) + QQW.Screen.virtualX
+        classSwapWindow.y = Math.round((QQW.Screen.height - classSwapWindow.height) / 2) + QQW.Screen.virtualY
     }
 
     onClosing: function(event) {
@@ -353,7 +353,7 @@ QQW.Window {
             radius: classSwapWindow.dialogRadius
             color: Theme.currentTheme.colors.backgroundColor
             border.width: 1
-            border.color: Qt.alpha("#757575", 0.4)
+            border.color: Utils.alpha("#757575", 0.4)
         }
 
         ColumnLayout {
@@ -362,11 +362,12 @@ QQW.Window {
             spacing: 0
 
             // ── 标题栏 / Title bar ────────────────────────────────────────
-            Rectangle {
+            RoundedRectangle {
                 id: titleBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: classSwapWindow.titleBarHeight
                 color: Theme.currentTheme.colors.cardTertiaryColor
+                radius: 0
                 topLeftRadius: classSwapWindow.dialogRadius
                 topRightRadius: classSwapWindow.dialogRadius
 
@@ -427,9 +428,10 @@ QQW.Window {
                     readonly property bool hovered: closeHoverHandler.hovered
                     readonly property bool pressed: closeMouseArea.pressed
 
-                    Rectangle {
+                    RoundedRectangle {
                         anchors.fill: parent
                         // 贴住右上角，随面板圆角收边。
+                        radius: 0
                         topRightRadius: classSwapWindow.dialogRadius
                         color: (closeButton.hovered || closeButton.pressed)
                             ? Theme.currentTheme.colors.captionCloseColor

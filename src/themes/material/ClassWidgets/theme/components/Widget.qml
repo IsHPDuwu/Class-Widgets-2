@@ -1,6 +1,6 @@
-import QtQuick
+import QtQuick 2.15
 import ClassWidgets.Theme 1.0 as BaseTheme
-import ClassWidgets.Theme.Material
+import ClassWidgets.Theme.Material 1.0
 
 
 // Material You 3 主题：跟随种子色的表面色，圆角随高度变化。

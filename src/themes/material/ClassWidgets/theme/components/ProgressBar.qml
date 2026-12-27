@@ -1,8 +1,8 @@
 import QtQuick 2.15
-import QtQuick.Controls.Basic 2.15
-import Qt5Compat.GraphicalEffects
-import ClassWidgets.Theme.Material
-import RinUI
+import QtQuick.Controls 2.15
+import QtGraphicalEffects 1.15
+import ClassWidgets.Theme.Material 1.0
+import RinUI 1.0
 
 
 ProgressBar {

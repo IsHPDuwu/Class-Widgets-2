@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
 
 Card {
     id: entryDelegate
@@ -101,7 +101,7 @@ Card {
             width: parent.width / 6
             height: 4
             radius: height / 2
-            color: Qt.alpha("white", 0.4)
+            color: Utils.alpha("white", 0.4)
         }
 
         DragHandler {
@@ -145,7 +145,7 @@ Card {
             width: parent.width / 6
             height: 4
             radius: height / 2
-            color: Qt.alpha("white", 0.4)
+            color: Utils.alpha("white", 0.4)
         }
 
         DragHandler {

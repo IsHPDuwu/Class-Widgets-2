@@ -4,7 +4,7 @@ requires = ["hatchling>=1.20.0"]
 
 [dependency-groups]
 dev = [
-  "pre-commit>=4.5.1"
+  "pre-commit>=3.5.0"
 ]
 
 [project]
@@ -12,26 +12,30 @@ authors = [
   {email = "lintusup@foxmail.com", name = "RinLit"}
 ]
 dependencies = [
-  "PySide6~=6.10.3",
-  "RinUI>=0.5.0",
-  "loguru",
-  "packaging",
-  "pydantic",
-  "pyyaml",
-  "requests",
-  "markdown-it-py~=4.2.0",
-  "icalendar~=7.3.0",
-  "recurring-ical-events~=3.8.2",
-  "tzdata~=2026.4",
-  "platformdirs",
-  "pynput~=1.8.2"
+  "PySide2>=5.15.2",
+  "RinUI @ git+https://github.com/IsHPDuwu/Rin-UI.git@pyside2",
+  "loguru>=0.7.3",
+  "packaging>=24.0",
+  "pydantic>=2.10.0,<3",
+  "pyyaml>=6.0.2",
+  "requests>=2.32.0",
+  "markdown-it-py>=3.0.0",
+  "icalendar>=6.3.0",
+  "recurring-ical-events>=3.8.0",
+  "tzdata>=2025.1",
+  "platformdirs>=4.3.0",
+  "pynput>=1.8.2",
+  "typing_extensions>=4.12.0"
 ]
 description = "Class Widgets 2, The Next Class Schedule."
 dynamic = ["version"]
 license = {text = "MIT"}
 name = "ClassWidgets-2"
 readme = "README.md"
-requires-python = ">=3.12,<3.14"
+requires-python = ">=3.8,<3.11"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = [
@@ -53,7 +57,7 @@ exclude = [
   "dist"
 ]
   include = ["**/*.py"]
-pythonVersion = "3.12"
+pythonVersion = "3.8"
 reportArgumentType = "warning"
 reportAttributeAccessIssue = "none"
 reportDuplicateImport = "warning"
@@ -81,12 +85,12 @@ useLibraryCodeForTypes = true
 
 [[tool.pyright.executionEnvironments]]
 "pythonPlatform" = "All"
-"pythonVersion" = "3.12"
+"pythonVersion" = "3.8"
 "root" = "."
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py38"
 
 [tool.ruff.format]
 indent-style = "space"

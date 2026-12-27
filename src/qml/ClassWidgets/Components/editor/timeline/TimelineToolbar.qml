@@ -1,7 +1,7 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
 
 // Persistent editor chrome. This is intentionally an Item rather than a
 // transient popup: the toolbar belongs to the expanded timeline and stays in
@@ -141,7 +141,11 @@ Item {
                     onMoved: root.zoomRequested(
                         root.minZoom + value * root.zoomRange
                     )
-                    toolTip.text: `${Math.round((value * 2 * 100))} %`
+                    Binding {
+                        target: zoomSlider.toolTip
+                        property: "text"
+                        value: `${Math.round((zoomSlider.value * 2 * 100))} %`
+                    }
                     snapMode: Slider.SnapAlways
                     tickmarks: true
                 }

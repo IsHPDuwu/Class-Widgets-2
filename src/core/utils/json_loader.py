@@ -1,9 +1,13 @@
+from __future__ import annotations
+
+from __future__ import annotations
+
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, List, Optional, Union
 
-type JsonScalar = Optional[str | int | float | bool]
-type JsonData = JsonScalar | dict[str, "JsonData"] | list["JsonData"]
+JsonScalar = Optional[Union[str, int, float, bool]]
+JsonData = Union[JsonScalar, Dict[str, Any], List[Any]]
 
 
 class JsonLoader:

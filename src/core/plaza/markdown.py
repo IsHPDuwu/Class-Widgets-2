@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import re
 
-from PySide6.QtCore import QObject, Slot
+from PySide2.QtCore import QObject, Slot
 from markdown_it import MarkdownIt
 
 

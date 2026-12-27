@@ -1,5 +1,5 @@
-import QtQuick
-import RinUI
+import QtQuick 2.15
+import RinUI 1.0
 
 InfoBar {
     severity: Severity.Info

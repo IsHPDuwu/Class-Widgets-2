@@ -6,7 +6,7 @@ from enum import Enum, auto
 from typing import TYPE_CHECKING, Any, Protocol
 
 from loguru import logger
-from PySide6.QtCore import (
+from PySide2.QtCore import (
     Property,
     QCoreApplication,
     QObject,
@@ -16,8 +16,8 @@ from PySide6.QtCore import (
     Signal,
     Slot,
 )
-from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QApplication
+from PySide2.QtGui import QFont
+from PySide2.QtWidgets import QApplication
 
 from src.bootstrap import get_dev_launch_options
 from src.core import CONFIGS_PATH, QML_PATH
@@ -419,7 +419,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
     def themeManager(self):
         return self.theme_manager
 
-    @Property(dict, notify=initialized)
+    @Property("QVariantMap", notify=initialized)
     def globalConfig(self):  # 旧接口（仅 Debugger 使用）
         return self.configs.data
 
@@ -477,7 +477,7 @@ class AppCentral(QObject):  # Class Widgets 的中枢
             window: RinUIWindow实例
         """
         context = window.engine.rootContext()
-        window.engine.addImportPath(QML_PATH)
+        window.engine.addImportPath(str(QML_PATH))
         context.setContextProperty("WidgetsModel", self.widgets_model)
         context.setContextProperty("Configs", self.configs)
         context.setContextProperty("CWThemeManager", self.theme_manager)
@@ -595,9 +595,10 @@ class AppCentral(QObject):  # Class Widgets 的中枢
     def _on_tray_toggle(self, pos: QPoint) -> None:
         self.togglePanel.emit(pos)
 
-    @Property(QObject, constant=True)
-    def wake(self) -> QObject:
+    def _get_wake(self) -> QObject:
         return self.wake_controller
+
+    wake = Property(QObject, fget=_get_wake, constant=True)
 
     @Slot()
     def openDebugger(self) -> None:
@@ -642,11 +643,45 @@ class AppCentral(QObject):  # Class Widgets 的中枢
         f.setStyleHint(QFont.StyleHint.SansSerif)
         return f
 
+    @Slot(int, result=int)
+    def cssFontWeightToQt(self, weight: int) -> int:
+        """Convert CSS font weight (100-900) to Qt 5 QFont.Weight (0-99)."""
+        try:
+            w = int(weight)
+        except (TypeError, ValueError):
+            return int(QFont.Normal)
+        if w <= 0:
+            return int(QFont.Normal)
+        if w < 100:
+            # Already a Qt 5 weight value
+            return max(0, min(99, w))
+        stops = (
+            (100, int(QFont.Thin)),
+            (200, int(QFont.ExtraLight)),
+            (300, int(QFont.Light)),
+            (400, int(QFont.Normal)),
+            (500, int(QFont.Medium)),
+            (600, int(QFont.DemiBold)),
+            (700, int(QFont.Bold)),
+            (800, int(QFont.ExtraBold)),
+            (900, int(QFont.Black)),
+        )
+        if w <= stops[0][0]:
+            return stops[0][1]
+        if w >= stops[-1][0]:
+            return stops[-1][1]
+        for (c0, q0), (c1, q1) in zip(stops, stops[1:]):
+            if c0 <= w <= c1:
+                ratio = (w - c0) / (c1 - c0)
+                return round(q0 + (q1 - q0) * ratio)
+        return int(QFont.Normal)
+
     # ---------------- 崩溃处理 / crash handling ----------------
-    @Property(bool, constant=True)
-    def safeMode(self) -> bool:
+    def _get_safe_mode(self) -> bool:
         """当前是否以安全模式运行。"""
         return self._safe_mode
+
+    safeMode = Property(bool, fget=_get_safe_mode, constant=True)
 
     def _crash_context(self) -> dict:
         """崩溃报告需要的运行时信息。"""
@@ -693,8 +728,8 @@ class AppCentral(QObject):  # Class Widgets 的中枢
     def _plugin_icon_url(icon) -> str:
         """把插件清单里的 icon 统一成 QML 能直接用的字符串。
 
-        插件清单里的 icon 是 ``QUrl``（见 :meth:`PluginManager.scan`），而 PySide6 的
-        ``str(QUrl)`` 返回的是 repr —— ``PySide6.QtCore.QUrl('file:///...')``，
+        插件清单里的 icon 是 ``QUrl``（见 :meth:`PluginManager.scan`），而 PySide2 的
+        ``str(QUrl)`` 返回的是 repr —— ``PySide2.QtCore.QUrl('file:///...')``，
         直接塞给 ``Image.source`` 只会得到一张空图，必须走 ``toString()``。
         """
         if icon is None:

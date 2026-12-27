@@ -1,9 +1,9 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import Qt5Compat.GraphicalEffects
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import QtGraphicalEffects 1.15
+import ClassWidgets.Components 1.0
 
 
 FluentPage {
@@ -84,7 +84,7 @@ FluentPage {
                         asynchronous: true
                         cache: true
 
-                        layer.enabled: true
+                        layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
                         layer.effect: OpacityMask {
                             width: themeImage.width
                             height: themeImage.height
@@ -110,7 +110,7 @@ FluentPage {
 
                         gradient: Gradient {
                             GradientStop { position: 0.6; color: "transparent" }
-                            GradientStop { position: 1.0; color: Qt.alpha("black", overlay.highlightedOpacity) }
+                            GradientStop { position: 1.0; color: Utils.alpha("black", overlay.highlightedOpacity) }
                         }
 
                         Behavior on highlightedOpacity { NumberAnimation { duration: 150 } }

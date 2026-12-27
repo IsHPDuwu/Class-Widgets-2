@@ -1,5 +1,6 @@
-import QtQuick
-import QtQuick.Effects
+import QtQuick 2.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
 
 Item {
     id: root
@@ -53,12 +54,13 @@ Item {
         }
     }
 
-    layer.enabled: true
-    layer.effect: MultiEffect {
-        shadowEnabled: true
-        shadowHorizontalOffset: 0
-        shadowVerticalOffset: 3
-        shadowBlur: 0.32
-        shadowColor: Qt.alpha("black", 0.25)
+    layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
+    layer.effect: DropShadow {
+        horizontalOffset: 0
+        verticalOffset: 3
+        radius: 8
+        samples: 17
+        color: Utils.alpha("black", 0.25)
+        transparentBorder: true
     }
 }

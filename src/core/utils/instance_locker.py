@@ -1,4 +1,4 @@
-from PySide6.QtCore import QDir, QLockFile
+from PySide2.QtCore import QDir, QLockFile
 
 class SingleInstanceGuard:
     def __init__(self, lock_name="ClassWidgets2.lock"):

@@ -1,10 +1,9 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import RinUI
-import ClassWidgets.Components
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import RinUI 1.0
+import ClassWidgets.Components 1.0
 
-import QtQuick.Effects  // shadow
 import "../../Components/editor/ZoomMath.js" as ZoomMath
 
 Item {
@@ -227,7 +226,7 @@ Item {
                 }
                 // The percentage is already shown on the left, so disable the
                 // hover tooltip to avoid duplicating it.
-                toolTip.visible: false
+                Component.onCompleted: zoomSlider.toolTip.visible = false
             }
         }
 

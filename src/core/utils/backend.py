@@ -1,11 +1,13 @@
+from __future__ import annotations
+
 import os
 import platform
 import subprocess
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Property, Slot, QObject, Signal, QCoreApplication
-from PySide6.QtGui import QGuiApplication
+from PySide2.QtCore import Property, Slot, QObject, Signal, QCoreApplication
+from PySide2.QtGui import QGuiApplication
 from loguru import logger
 
 from src.core.storage.directories import LOGS_PATH, ROOT_PATH
@@ -24,7 +26,9 @@ class UtilsBackend(QObject):
 
     # Loguru 的 sink 在独立线程执行, 不能直接修改 QAbstractListModel,
     # 通过此信号把日志条目 marshal 回 GUI 线程再调用 append_entry。
-    _log_appended = Signal(dict)
+    # 在 PySide2 5.15 中跨非 QThread 线程传递 PyObject (dict) 可能触发
+    # PyObjectWrapper 引用计数损坏，因此只跨线程传递纯字符串 (QString)。
+    _log_appended = Signal(str, str, str, arguments=["time", "level", "message"])
 
     def __init__(self, app):
         super().__init__()
@@ -84,27 +88,31 @@ class UtilsBackend(QObject):
     def _capture_log(self, message):
         """Loguru 回调函数 (在 enqueue 线程执行)。
 
-        仅构造条目并通过信号发回 GUI 线程, 不直接修改 model。
+        仅提取字符串并通过信号发回 GUI 线程, 不直接修改 model。
         """
         record = message.record
-        log_entry = {
-            "time": record["time"].strftime("%H:%M:%S"),
-            "level": record["level"].name,
-            "message": record["message"]
-        }
-        self._log_appended.emit(log_entry)
+        self._log_appended.emit(
+            record["time"].strftime("%H:%M:%S"),
+            record["level"].name,
+            record["message"],
+        )
 
-    @Slot(dict)
-    def _on_log_appended(self, entry: dict) -> None:
+    @Slot(str, str, str)
+    def _on_log_appended(self, time_str: str, level: str, message: str) -> None:
         """GUI 线程接收新日志, 安全地更新 QAbstractListModel。"""
-        self._log_model.append_entry(entry)
+        self._log_model.append_entry({
+            "time": time_str,
+            "level": level,
+            "message": message,
+        })
 
-    @Property(QObject, constant=True)
-    def logs(self):
+    def _get_logs(self):
         """暴露 LogFilterProxyModel 给 QML。constant=True 因为对象本身不变;
         过滤/增删由 proxy 自身的 rowsInserted/rowsRemoved 信号通知 ListView。
         """
         return self._log_proxy
+
+    logs = Property(QObject, fget=_get_logs, constant=True)
 
     @Slot(str)
     def setLogFilterText(self, text: str) -> None:
@@ -119,7 +127,7 @@ class UtilsBackend(QObject):
     def get_log_snapshot(self, limit: int = MAX_LOG_LINES) -> list[dict]:
         return self._log_model.snapshot(limit)
 
-    @Slot(result=list)
+    @Slot(result="QVariantList")
     def clearLogs(self):
         """清理物理日志文件"""
         try:
@@ -139,17 +147,17 @@ class UtilsBackend(QObject):
             return [False, 0]
 
     # 设置与插件
-    @Property(list, notify=extraSettingsChanged)
+    @Property("QVariantList", notify=extraSettingsChanged)
     def extraSettings(self):
         return self.app.plugin_api.ui.pages
 
-    @Property(list, notify=shortcutsChanged)
+    @Property("QVariantList", notify=shortcutsChanged)
     def shortcuts(self):
         configured_ids = self.app.configs.preferences.shortcuts
         registered = {shortcut["id"]: shortcut for shortcut in self.app.plugin_api.ui.shortcuts}
         return [dict(registered[shortcut_id]) for shortcut_id in configured_ids if shortcut_id in registered]
 
-    @Property(list, notify=shortcutsChanged)
+    @Property("QVariantList", notify=shortcutsChanged)
     def availableShortcuts(self):
         configured_ids = set(self.app.configs.preferences.shortcuts)
         return [
@@ -158,7 +166,7 @@ class UtilsBackend(QObject):
             if shortcut["id"] not in configured_ids
         ]
 
-    @Property(list, notify=shortcutsChanged)
+    @Property("QVariantList", notify=shortcutsChanged)
     def allShortcuts(self):
         return [dict(shortcut) for shortcut in self.app.plugin_api.ui.shortcuts]
 
@@ -217,12 +225,15 @@ class UtilsBackend(QObject):
     def licenseText(self):
         return self._license_text
 
-    @Property(QObject, constant=True)
-    def debugNotificationProvider(self):
+    def _get_debug_notification_provider(self):
         """
         暴露给 QML 的调试通知 Provider
         """
         return self.debugPostProvider
+
+    debugNotificationProvider = Property(
+        QObject, fget=_get_debug_notification_provider, constant=True
+    )
 
     def load_license(self):
         try:
@@ -249,9 +260,10 @@ class UtilsBackend(QObject):
             return False
 
     # 自启动
-    @Property(bool, constant=True)
-    def autostartSupported(self):
+    def _get_autostart_supported(self):
         return autostart_supported()
+
+    autostartSupported = Property(bool, fget=_get_autostart_supported, constant=True)
 
     @Slot(bool, result=bool)
     def setAutostart(self, enabled):
@@ -308,7 +320,7 @@ class UtilsBackend(QObject):
 
 
 
-    @Property(list, notify=notificationProvidersChanged)
+    @Property("QVariantList", notify=notificationProvidersChanged)
     def notificationProviders(self):
         """
         获取所有已注册的通知提供者信息，用于QML界面显示

@@ -1,18 +1,20 @@
+from __future__ import annotations
+
 import uuid
-from typing import Optional, TYPE_CHECKING, TypedDict
-from PySide6.QtCore import QAbstractListModel, Qt, QModelIndex, QUrl, Signal, Property, Slot, QObject
+from typing import Any, Dict, List, Optional, TYPE_CHECKING, TypedDict, Union
+from PySide2.QtCore import QAbstractListModel, Qt, QModelIndex, QUrl, Signal, Property, Slot, QObject
 from loguru import logger
 
 from src.core.config.model import WidgetEntry
 
-type JsonScalar = Optional[str | int | float | bool]
-type JsonData = JsonScalar | dict[str, "JsonData"] | list["JsonData"]
+JsonScalar = Optional[Union[str, int, float, bool]]
+JsonData = Union[JsonScalar, Dict[str, Any], List[Any]]
 
 
 class PresetEntryInput(TypedDict, total=False):
     type_id: str
     instance_id: str
-    settings: dict[str, JsonData]
+    settings: Dict[str, JsonData]
 
 
 class WidgetDefinition(TypedDict):
@@ -20,14 +22,14 @@ class WidgetDefinition(TypedDict):
     name: str
     qml_path: str
     backend_obj: Optional[QObject]
-    settings_qml: str | QUrl
-    default_settings: dict[str, JsonData]
+    settings_qml: Union[str, QUrl]
+    default_settings: Dict[str, JsonData]
 
 
 class WidgetInstance(WidgetDefinition):
     instance_id: str
     type_id: str
-    settings: dict[str, JsonData]
+    settings: Dict[str, JsonData]
 
 
 class WidgetListModel(QAbstractListModel):
@@ -142,14 +144,14 @@ class WidgetListModel(QAbstractListModel):
             for w in self._instances
         ]
 
-    @Slot(str, list)
+    @Slot(str, "QVariantList")
     def updatePreset(self, preset_name: str, enabled_entries: list):
         self._presets[preset_name] = self._normalize_preset_entries(enabled_entries)
         if self._current_preset == preset_name:
             self.load_preset(preset_name)
         self.modelChanged.emit()
 
-    @Slot(str, list)
+    @Slot(str, "QVariantList")
     def set_preset(self, preset_name: str, entries: list):
         self._presets[preset_name] = self._normalize_preset_entries(entries)
 
@@ -197,10 +199,13 @@ class WidgetListModel(QAbstractListModel):
         definition = {
             "id": type_id,
             "name": name,
-            "qml_path": QUrl.fromLocalFile(qml_path).toString() if qml_path else "",
+            "qml_path": qml_path.toString() if isinstance(qml_path, QUrl) else (
+                QUrl.fromLocalFile(str(qml_path)).toString() if qml_path else ""
+            ),
             "backend_obj": backend_obj,
             "settings_qml": settings_qml if isinstance(settings_qml, QUrl) else (
-                QUrl.fromLocalFile(settings_qml).toString() if settings_qml else ""),
+                QUrl.fromLocalFile(str(settings_qml)).toString() if settings_qml else ""
+            ),
             "default_settings": default_settings or {}
         }
 
@@ -255,7 +260,7 @@ class WidgetListModel(QAbstractListModel):
                 self.modelChanged.emit()
                 return
 
-    @Slot(str, dict)
+    @Slot(str, "QVariantMap")
     def updateSettings(self, instance_id: str, settings: dict):
         for i, w in enumerate(self._instances):
             if w.get("instance_id") == instance_id:
@@ -272,11 +277,11 @@ class WidgetListModel(QAbstractListModel):
     def currentPreset(self):
         return self._current_preset
 
-    @Property(dict, notify=modelChanged)
+    @Property("QVariantMap", notify=modelChanged)
     def presets(self):
         return self._presets
 
-    @Property(dict, notify=definitionChanged)
+    @Property("QVariantMap", notify=definitionChanged)
     def definitions(self):
         return self._definitions
 

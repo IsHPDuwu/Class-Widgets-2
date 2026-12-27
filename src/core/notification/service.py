@@ -1,11 +1,16 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-from PySide6.QtCore import QObject, Signal, Slot, QUrl
-from PySide6.QtMultimedia import QSoundEffect
+from typing import TYPE_CHECKING, Any
+from PySide2.QtCore import QObject, Signal, Slot, QUrl
 from pathlib import Path
 
 from loguru import logger
+
+try:
+    from PySide2.QtMultimedia import QSoundEffect
+except ImportError as _multimedia_err:
+    QSoundEffect = None
+    logger.warning(f"QtMultimedia unavailable, notification sounds disabled: {_multimedia_err}")
 
 from src.core.storage.directories import ASSETS_PATH, CUSTOM_AUDIO_PATH
 
@@ -25,7 +30,7 @@ class NotificationService(QObject):
         super().__init__()
         self.notification_manager: "NotificationManager" = notification_manager
         self.config_manager: "ConfigManager" = config_manager
-        self._sound_effects: dict[str, QSoundEffect] = {}
+        self._sound_effects: dict[str, Any] = {}
         
     @property
     def notificationProviders(self):
@@ -181,6 +186,9 @@ class NotificationService(QObject):
             if not Path(sound_file).exists():
                 return
 
+            if QSoundEffect is None:
+                return
+
             # 使用Qt的QSoundEffect播放声音
             # 创建唯一的键来标识不同的声音效果
             effect_key = f"{provider_id}_{level}"
@@ -209,14 +217,14 @@ class NotificationService(QObject):
     def selectNotificationSound(self, level: int) -> bool:
         """选择并设置通知声音文件"""
         try:
-            from PySide6.QtWidgets import QFileDialog
+            from PySide2.QtWidgets import QFileDialog
             
             dialog = QFileDialog()
             dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
             dialog.setNameFilter("Audio Files (*.wav *.mp3 *.ogg)")
             dialog.setWindowTitle("Select Notification Sound")
             
-            if dialog.exec() == QFileDialog.DialogCode.Accepted:
+            if dialog.exec_() == QFileDialog.DialogCode.Accepted:
                 selected_files = dialog.selectedFiles()
                 if selected_files:
                     source_path = Path(selected_files[0])

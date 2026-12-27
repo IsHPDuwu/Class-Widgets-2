@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import os
 import platform
-from collections.abc import Callable
+from typing import Callable
 from contextlib import suppress
 
 from loguru import logger
-from PySide6.QtCore import (
+from PySide2.QtCore import (
     QObject,
     Qt,
     QTimer,
@@ -118,7 +118,7 @@ _KEY_TOKENS: set[str] = {
     *(f"F{i}" for i in range(1, 25)),
 }
 
-# Qt::Key 特殊键值（Qt 内稳定不变；避免依赖不同 PySide6 版本的枚举接口）
+# Qt::Key 特殊键值（Qt 内稳定不变；避免依赖不同 PySide2 版本的枚举接口）
 _QT_SPECIAL_KEYS: dict[int, str] = {
     0x01000000: "Esc",
     0x01000001: "Tab",

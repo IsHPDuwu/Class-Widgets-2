@@ -2,7 +2,7 @@ from pathlib import Path
 import platform
 
 import requests
-from PySide6.QtCore import QThread, Signal
+from PySide2.QtCore import QThread, Signal
 
 from src.core.updater.downloader import UpdateDownloader
 from src.core.updater.updater import WindowsUpdater
@@ -12,7 +12,7 @@ UPDATE_URL = "https://classwidgets.rinlit.cn/2/releases.json"
 
 
 class CheckUpdateWorker(QThread):
-    finished = Signal(str, str, str)  # status, version, url_or_error
+    finished = Signal(str, str, str, arguments=["status", "version", "urlOrError"])  # status, version, url_or_error
 
     def __init__(self, channel, current_version):
         super().__init__()
@@ -21,9 +21,9 @@ class CheckUpdateWorker(QThread):
         self.url = UPDATE_URL
 
     def start(self, url=None):
-        super().start()
         if url:
             self.url = url
+        super().start()
 
     def run(self):
         try:
@@ -50,8 +50,8 @@ class CheckUpdateWorker(QThread):
 
 
 class DownloadWorker(QThread):
-    progress = Signal(float, float)
-    finished = Signal(bool, str, bool)  # success, error_msg, manual_stop
+    progress = Signal(float, float, arguments=["progress", "speed"])
+    finished = Signal(bool, str, bool, arguments=["success", "errorMsg", "manualStop"])  # success, error_msg, manual_stop
 
     def __init__(self, downloader: UpdateDownloader):
         super().__init__()
@@ -75,7 +75,7 @@ class DownloadWorker(QThread):
 
 
 class InstallWorker(QThread):
-    finished = Signal(bool, str)  # success, error_msg
+    finished = Signal(bool, str, arguments=["success", "errorMsg"])  # success, error_msg
 
     def __init__(self, updater: WindowsUpdater, zip_path: Path, target_dir: Path):
         super().__init__()

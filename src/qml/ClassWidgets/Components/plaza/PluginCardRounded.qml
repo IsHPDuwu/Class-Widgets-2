@@ -1,8 +1,7 @@
-import QtQuick
-import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
-import QtQuick.Effects
-import RinUI
+import QtQuick 2.15
+import QtQuick.Layouts 1.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
 
 Item {
     id: root
@@ -40,25 +39,15 @@ Item {
 
     Behavior on liftY { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
-    // 悬停阴影：用 opacity 显隐，但 layer 必须常驻（同 PluginCard.qml）：
-    // 悬停与 layer 翻转同帧发生会释放 effect 子项，使 QQuickDeliveryAgent
-    // 的遍历快照失效并触发 SIGSEGV。
-    Rectangle {
+    // 悬停阴影：使用 RinUI 的 RectangularShadow（Qt 5.15 兼容）并以 opacity 显隐。
+    RectangularShadow {
         id: shadowSource
         anchors.fill: parent
         radius: card.radius
-        color: Colors.proxy.backgroundColor
+        color: Utils.alpha("#333333", 0.1)
+        offset.y: 3
+        blur: 14
         opacity: card.hovered ? 1 : 0
-
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            autoPaddingEnabled: true
-            shadowEnabled: true
-            shadowColor: "#333333"
-            shadowOpacity: 0.1
-            shadowVerticalOffset: 3
-            shadowBlur: 0.6
-        }
     }
 
     Card {

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Optional, TYPE_CHECKING
 from threading import Lock
 
-from PySide6.QtCore import Signal, QObject, Slot
+from PySide2.QtCore import Signal, QObject, Slot
 from loguru import logger
 
 if TYPE_CHECKING:

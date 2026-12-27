@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Optional, TYPE_CHECKING
 from pathlib import Path
-from PySide6.QtCore import QObject, Slot
+from PySide2.QtCore import QObject, Slot
 
 if TYPE_CHECKING:
     from src.core.notification.manager import NotificationManager

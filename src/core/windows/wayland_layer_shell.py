@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from loguru import logger
 
 if TYPE_CHECKING:
-    from PySide6.QtGui import QWindow
+    from PySide2.QtGui import QWindow
 
 LAYER_BACKGROUND = 0
 LAYER_BOTTOM = 1
@@ -155,9 +155,9 @@ def _window_pointer(window: QWindow | None) -> int | None:
     if window is None:
         return None
     try:
-        import shiboken6
+        import shiboken2
 
-        pointers = shiboken6.getCppPointer(window)
+        pointers = shiboken2.getCppPointer(window)
     except Exception:
         return None
     if not pointers:
@@ -185,7 +185,7 @@ class WaylandLayerShell:
         if window is None or not sys.platform.startswith("linux"):
             return None
 
-        from PySide6.QtGui import QGuiApplication
+        from PySide2.QtGui import QGuiApplication
 
         if QGuiApplication.platformName() != "wayland":
             return None

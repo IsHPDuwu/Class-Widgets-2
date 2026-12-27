@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import Optional, TYPE_CHECKING
-from PySide6.QtCore import QObject
+from PySide2.QtCore import QObject
 
 if TYPE_CHECKING:
     from src.core.central import AppCentral

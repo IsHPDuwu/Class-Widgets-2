@@ -1,7 +1,7 @@
 import QtQuick 2.15
-import QtQuick.Controls.Basic 2.15
-import Qt5Compat.GraphicalEffects
-import RinUI
+import QtQuick.Controls 2.15
+import QtGraphicalEffects 1.15
+import RinUI 1.0
 
 
 ProgressBar {
@@ -10,7 +10,7 @@ ProgressBar {
     property color backgroundColor: indeterminate
         ? "transparent"
         // : Theme.currentTheme.colors.controlBorderStrongColor
-        : Theme.isDark() ? Qt.alpha("white", 0.2) : Qt.alpha("black", 0.2)
+        : Theme.isDark() ? Utils.alpha("white", 0.2) : Utils.alpha("black", 0.2)
     property color primaryColor: Theme.currentTheme.colors.primaryColor
     property int radius: 0
     property int state: ProgressBar.Running

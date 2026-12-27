@@ -1,13 +1,15 @@
+from __future__ import annotations
+
 import platform
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtGui import QFontDatabase
-from PySide6.QtWidgets import QApplication
+from PySide2.QtGui import QFontDatabase
+from PySide2.QtWidgets import QApplication
 from loguru import logger
 from pydantic import Field, PrivateAttr
-from PySide6.QtCore import QObject, QTimer, Signal, Property, Slot
-from PySide6.QtQml import QJSValue
+from PySide2.QtCore import QObject, QTimer, Signal, Property, Slot
+from PySide2.QtQml import QJSValue
 
 from typing import Optional
 

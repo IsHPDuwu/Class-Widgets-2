@@ -2,7 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from math import lcm
+from math import gcd
+
+
+def _lcm(a: int, b: int) -> int:
+    return abs(a * b) // gcd(a, b) if a and b else 0
 from pathlib import Path
 from typing import Any, Optional
 
@@ -199,7 +203,7 @@ def _collect_candidates(
         period = _base_period(candidate.rule)
         candidate.base_pattern = _base_pattern(candidate.rule, start_date)
         if candidate.base_pattern is not None and period is not None:
-            max_week_cycle = lcm(max_week_cycle, period)
+            max_week_cycle = _lcm(max_week_cycle, period)
     for candidate in candidates:
         if candidate.base_pattern is not None:
             candidate.base_cells = candidate.base_pattern.positions(max_week_cycle)
@@ -212,7 +216,7 @@ def _max_week_cycle_for_group(profile: ClassIslandProfile, group_id: str) -> int
     for candidate in candidates:
         period = _base_period(candidate.rule)
         if period is not None:
-            max_week_cycle = lcm(max_week_cycle, period)
+            max_week_cycle = _lcm(max_week_cycle, period)
     return max_week_cycle
 
 

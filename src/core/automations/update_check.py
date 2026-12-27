@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from typing import Optional, TYPE_CHECKING
-from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication
+from PySide2.QtCore import QTimer
+from PySide2.QtWidgets import QApplication
 
 from .base import AutomationTask
 from loguru import logger
