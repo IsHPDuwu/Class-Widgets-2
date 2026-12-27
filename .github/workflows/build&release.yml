@@ -55,7 +55,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, macos-15-intel, macos-latest, ubuntu-24.04]
+        # PySide2 5.15.2.1 only ships x86_64 wheels on macOS (no arm64 wheel)
+        os: [windows-latest, macos-15-intel, ubuntu-24.04]
 
     steps:
       - name: ⬇️ Checkout code
@@ -122,7 +123,7 @@ jobs:
           CW_VERSION: ${{ steps.version.outputs.version }}
           CW_VERSION_TYPE: ${{ steps.version.outputs.version_type }}
         run: |
-          python - <<'PY'
+          uv run --no-project python - <<'PY'
           from pathlib import Path
           import os
           import re
@@ -156,7 +157,7 @@ jobs:
 
       - name: 📦 Install dependencies
         run: |
-          uv sync
+          uv sync --no-dev
           uv pip install pyinstaller
 
       - name: 🔨 Build ClassWidgets-2
@@ -321,6 +322,7 @@ jobs:
 
   release:
     needs: [build]
+    if: ${{ github.event_name == 'push' || inputs.release == true || inputs.upload2webdav != 'None' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -396,7 +398,6 @@ jobs:
             dist/ClassWidgets-2-Windows.zip
             dist/ClassWidgets-*-Win-Installer.exe
             dist/ClassWidgets-2-macOS-X64.dmg
-            dist/ClassWidgets-2-macOS-ARM64.dmg
             dist/ClassWidgets-2-Linux-X64.tar.gz
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}     
@@ -427,17 +428,20 @@ jobs:
           curl -u "${{ secrets.PAN_USER }}:${{ secrets.PAN_PASS }}" \
             -T "dist/ClassWidgets-2-macOS-X64.dmg" \
             "https://webdav.123pan.cn/webdav/${ENCODED_VERSION}/ClassWidgets-2-macOS-X64.dmg"
-          curl -u "${{ secrets.PAN_USER }}:${{ secrets.PAN_PASS }}" \
-            -T "dist/ClassWidgets-2-macOS-ARM64.dmg" \
-            "https://webdav.123pan.cn/webdav/${ENCODED_VERSION}/ClassWidgets-2-macOS-ARM64.dmg"
 
       - name: 🔔 Trigger Official Website Update
-        if: success()
+        if: ${{ success() && (github.event_name == 'push' || inputs.release == true) }}
+        env:
+          ORG_DISPATCH_TOKEN: ${{ secrets.ORG_DISPATCH_TOKEN }}
         run: |
+          if [ -z "$ORG_DISPATCH_TOKEN" ]; then
+            echo "ORG_DISPATCH_TOKEN not set, skipping official website update"
+            exit 0
+          fi
           curl -L \
             -X POST \
             -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${{ secrets.ORG_DISPATCH_TOKEN }}" \
+            -H "Authorization: Bearer ${ORG_DISPATCH_TOKEN}" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             https://api.github.com/repos/Class-Widgets/official_website/dispatches \
             -d '{"event_type": "update-version"}'
@@ -465,6 +469,3 @@ jobs:
           curl -u "${{ secrets.ONEDRIVE_USER }}:${{ secrets.ONEDRIVE_PASS }}" \
             -T "dist/ClassWidgets-2-macOS-X64.dmg" \
             "https://app.koofr.net/dav/1Drv/Class-Widgets/${ENCODED_VERSION}/ClassWidgets-2-macOS-X64.dmg"
-          curl -u "${{ secrets.ONEDRIVE_USER }}:${{ secrets.ONEDRIVE_PASS }}" \
-            -T "dist/ClassWidgets-2-macOS-ARM64.dmg" \
-            "https://app.koofr.net/dav/1Drv/Class-Widgets/${ENCODED_VERSION}/ClassWidgets-2-macOS-ARM64.dmg"
