@@ -55,8 +55,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        # PySide2 5.15.2.1 only ships x86_64 wheels on macOS (no arm64 wheel)
-        os: [windows-latest, macos-15-intel, ubuntu-24.04]
+        # Use macos-latest (Apple Silicon) with Rosetta 2 + x86_64 Python 3.8 for macOS X64 PySide2 builds
+        # because macos-15-intel runners frequently fail to acquire capacity and PySide2 5.15.2.1 only ships macOS x86_64 wheels.
+        os: [windows-latest, macos-latest, ubuntu-24.04]
 
     steps:
       - name: ⬇️ Checkout code
@@ -64,6 +65,16 @@ jobs:
 
       - name: 📦 Set up Python & Install uv
         uses: astral-sh/setup-uv@v6
+
+      - name: 🍎 Set up Rosetta 2 & x86_64 Python (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          if ! /usr/bin/pgrep oahd >/dev/null 2>&1; then
+            sudo softwareupdate --install-rosetta --agree-to-license
+          fi
+          echo "UV_PYTHON=cpython-3.8-macos-x86_64-none" >> "$GITHUB_ENV"
+          uv python install cpython-3.8-macos-x86_64-none
 
       - name: 🏷️ Resolve build version
         id: version
@@ -290,8 +301,8 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          hdiutil create -volname "Class Widgets 2" -srcfolder dist -ov -format UDZO ClassWidgets-2-macOS-${{ runner.arch }}.dmg
-        # ditto -c -k --sequesterRsrc --keepParent "Class Widgets 2".app ClassWidgets-2-macOS-${{ runner.arch }}.zip
+          hdiutil create -volname "Class Widgets 2" -srcfolder dist -ov -format UDZO ClassWidgets-2-macOS-X64.dmg
+        # ditto -c -k --sequesterRsrc --keepParent "Class Widgets 2".app ClassWidgets-2-macOS-X64.zip
 
       - name: ☁️ Upload artifact (Windows)
         if: runner.os == 'Windows'
@@ -304,8 +315,8 @@ jobs:
         if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
         with:
-          name: ClassWidgets-2-macOS-${{ runner.arch }}
-          path: ClassWidgets-2-macOS-${{ runner.arch }}.dmg
+          name: ClassWidgets-2-macOS-X64
+          path: ClassWidgets-2-macOS-X64.dmg
 
       - name: 📦 Archive build (Linux)
         if: runner.os == 'Linux'
